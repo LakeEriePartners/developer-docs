@@ -7,6 +7,9 @@ sidebar_label: Generating an SSH Key
 
 # Generating an SSH Key
 
+This page is about your own key for API access. To install TPA Stream's
+key on your SFTP server, see [Our public keys](/public-keys).
+
 To generate an SSH keypair:
 
 1. Open your Terminal (Linux / macOS) or Git Bash (Windows).

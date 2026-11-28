@@ -4,6 +4,7 @@ const sidebars: SidebarsConfig = {
   docs: [
     "intro",
     "getting-started",
+    "public-keys",
     {
       type: "category",
       label: "Connect SDK",

@@ -9,10 +9,10 @@ TPA Stream publishes SSH keys and PGP keys for file exchange. This page
 says what each key is for, where to download it, and how to check that
 you have the right file.
 
-We recommend the elliptic-curve keys for new connections. Our RSA keys
+We recommend the newer keys for new connections. Our RSA keys
 remain valid, and existing connections keep working. To move a
-connection from an RSA key to an elliptic-curve key, see
-[Using elliptic-curve keys](/elliptic-curve-keys).
+connection from an RSA key to one of the newer keys, see
+[Upgrading to modern SSH and PGP keys](/upgrading-keys).
 
 These are **our** keys. To create a key for your own API access, see
 [Generating an SSH Key](/api/ssh-keys).
@@ -143,7 +143,7 @@ the product needs that format.
 If our RSA key is already installed, add the new key beside it and
 tell us. We switch the connection to the new key and confirm before
 you remove the RSA key. See
-[We log in to your SFTP server](/elliptic-curve-keys#we-log-in-to-your-sftp-server).
+[We log in to your SFTP server](/upgrading-keys#we-log-in-to-your-sftp-server).
 
 ## Encrypt a file for TPA Stream
 
@@ -194,7 +194,7 @@ gpg: Good signature from "TPA Stream (2026) <dev@tpastream.com>"
 ```
 
 To have your deliveries signed with a new key, see
-[You verify our PGP signature](/elliptic-curve-keys#you-verify-our-signature).
+[You verify our PGP signature](/upgrading-keys#you-verify-our-signature).
 
 ## Our IP addresses
 

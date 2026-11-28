@@ -1,20 +1,21 @@
 ---
-title: Using elliptic-curve keys
-sidebar_label: Using elliptic-curve keys
-description: How to move a connection with TPA Stream from an RSA key to an elliptic-curve key, and how to set up a new connection with one.
+title: Upgrading to modern SSH and PGP keys
+sidebar_label: Connection hardening
+description: How to replace an RSA key with a modern key type (Ed25519 or ECDSA) on any connection with TPA Stream, and how to set up a new connection with one.
 keywords: [RSA, Ed25519, ECDSA, SSH keys, PGP keys, SFTP, key rotation]
 ---
 
-# Using elliptic-curve keys
+# Upgrading to modern SSH and PGP keys
 
-This is our guide for moving a connection with TPA Stream from an RSA
-key to an elliptic-curve key. It covers every kind of connection: SFTP
+This is our guide for replacing an RSA key with a modern key type,
+such as Ed25519, on any connection with TPA Stream. It covers every
+kind of connection: SFTP
 in both directions, PGP, and our API. Each section gives the exact
 steps and the keys you need.
 
-We recommend elliptic-curve keys for new connections, and we are
+We recommend the modern key types for new connections, and we are
 moving our own connections from RSA to them over time as routine
-maintenance. RSA keys continue to work in the meantime. You can move
+hardening. RSA keys continue to work in the meantime. You can move
 one connection at a time, nothing stops working while you do, and we
 contact you directly before anything changes for a connection of
 yours.
@@ -37,8 +38,8 @@ Download links and fingerprints for every key are on
 ## You upload to or download from our SFTP server {#you-use-our-sftp-server}
 
 Our SFTP server is `sftp.data.tpastream.com`, port 22. It accepts
-Ed25519, ECDSA and RSA login keys. To set up or switch to an
-elliptic-curve key:
+Ed25519, ECDSA and RSA login keys. To set up or switch to a modern
+key:
 
 1. Create an Ed25519 key on the system that connects to us:
 
@@ -259,9 +260,10 @@ we recommend Ed25519. To create a key, or to switch from an RSA key,
 see
 [Generating an SSH Key](/api/ssh-keys#replacing-an-rsa-key).
 
-## Why elliptic-curve keys {#why-elliptic-curve-keys}
+## Why the modern key types {#why-modern-keys}
 
-Elliptic-curve keys have been the default for new keys in OpenSSH and
+Ed25519 and ECDSA are elliptic-curve keys. They have been the default
+for new keys in OpenSSH and
 GnuPG for several years. They are much smaller than RSA keys of
 comparable strength, so keys and signatures are shorter and signing is
 faster. Offering them alongside RSA lets each partner use what their

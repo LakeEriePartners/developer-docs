@@ -87,4 +87,4 @@ last, so your requests never stop:
 5. Delete the RSA key on the same page.
 
 For our other keys and file exchange, see
-[Using elliptic-curve keys](/elliptic-curve-keys).
+[Upgrading to modern SSH and PGP keys](/upgrading-keys).

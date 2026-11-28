@@ -1,0 +1,321 @@
+---
+title: Our public keys
+sidebar_label: Our public keys
+---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
+# Our public keys
+
+TPA Stream publishes SSH keys and PGP keys for file exchange. This page
+says what each key is for, where to download it, and how to check that
+you have the right file.
+
+We recommend the newer keys for new connections. Our RSA keys
+remain valid and in use, and existing connections keep working. To move a
+connection from an RSA key to one of the newer keys, see
+[Upgrading to modern SSH and PGP keys](/upgrading-keys).
+
+These are **our** keys. To create a key for your own API access, see
+[Generating an SSH Key](/api/ssh-keys).
+
+## Which key do I need?
+
+<div className="key-cards">
+  <a className="key-card" href="#new-ssh-keys">
+    <span className="key-card__label">SSH key</span>
+    <strong>TPA Stream logs in to your SFTP server</strong>
+    <span>Install our public key on your server.</span>
+  </a>
+  <a className="key-card" href="#new-pgp-keys">
+    <span className="key-card__label">PGP key</span>
+    <strong>You send us encrypted files</strong>
+    <span>Encrypt each file to our public key.</span>
+  </a>
+  <a className="key-card" href="#new-pgp-keys">
+    <span className="key-card__label">PGP key</span>
+    <strong>You verify our signature</strong>
+    <span>Check the signature on files we send you.</span>
+  </a>
+</div>
+
+## New SSH keys {#new-ssh-keys}
+
+When TPA Stream logs in to your SFTP server to deliver or collect
+files, it uses one of these keys. You install the public key for the
+login that we use on your server.
+
+Use the Ed25519 key unless your SFTP server cannot accept Ed25519. In
+that case, use the ECDSA key.
+
+:::tip
+Compare the fingerprint with the value on this page before you install
+a key. See [Check the files](#check-the-files).
+:::
+
+<Tabs groupId="ssh-new">
+<TabItem value="ed25519" label="Ed25519 (Recommended)" default>
+
+```text
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICtE36JtzsuAqXIpG+pCVmzH7abdtORhb4ZPVT40L17Z tpastream-sftp-ed25519-2026
+```
+
+<dl className="key-facts">
+  <dt>Type</dt>
+  <dd>Ed25519, 256 bits</dd>
+  <dt>Created</dt>
+  <dd>2026-11-28, no expiry</dd>
+  <dt>Fingerprint</dt>
+  <dd><code>SHA256:VTMgza5inttqJPLm3slSxbMpMRQUQEfsi6+Dq5peJbA</code></dd>
+  <dt>Download</dt>
+  <dd>
+    <div><a href="/keys/tpastream_sftp_ed25519.pub"><code>tpastream_sftp_ed25519.pub</code></a> (OpenSSH format)</div>
+    <div><a href="/keys/tpastream_sftp_ed25519.ssh2"><code>tpastream_sftp_ed25519.ssh2</code></a> (SSH2, RFC 4716 format)</div>
+  </dd>
+</dl>
+
+</TabItem>
+<TabItem value="ecdsa" label="ECDSA">
+
+For servers that cannot accept Ed25519.
+
+```text
+ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBLe1dMAvVL662ZGiG5hh3scX8yGAPIUGbrPhxf64UKK6wSPCE9M+uHb8/Z232j21eRgpf4JYq+CjCjcOb933HQ4= tpastream-sftp-ecdsa-2026
+```
+
+<dl className="key-facts">
+  <dt>Type</dt>
+  <dd>ECDSA, NIST P-256 (<code>ecdsa-sha2-nistp256</code>)</dd>
+  <dt>Created</dt>
+  <dd>2026-11-28, no expiry</dd>
+  <dt>Fingerprint</dt>
+  <dd><code>SHA256:SCK5QiHhOYxtHDquoWcAYl64JhKndhCsJ3kf3+WIvvY</code></dd>
+  <dt>Download</dt>
+  <dd>
+    <div><a href="/keys/tpastream_sftp_ecdsa.pub"><code>tpastream_sftp_ecdsa.pub</code></a> (OpenSSH format)</div>
+    <div><a href="/keys/tpastream_sftp_ecdsa.ssh2"><code>tpastream_sftp_ecdsa.ssh2</code></a> (SSH2, RFC 4716 format)</div>
+  </dd>
+</dl>
+
+</TabItem>
+</Tabs>
+
+Use the OpenSSH file on Linux and macOS. Use the SSH2 file if your SFTP
+software asks for that format, as some Windows and commercial products
+do. Both files of a pair hold the same key.
+
+## New PGP keys {#new-pgp-keys}
+
+You encrypt the files you send us with one of these keys. You can also
+use them to verify the signature on files we send you.
+
+Use the Ed25519 key unless your software cannot use Curve25519. In
+that case, use the NIST P-384 key. Both are OpenPGP version 4 keys with
+AES and SHA-2 preferences, and they work with current versions of
+GnuPG. Older and commercial OpenPGP products support the NIST P-384 key
+more widely.
+
+:::tip
+Use the fingerprint, not the email address, as the PGP recipient. All of
+our PGP keys share the address `dev@tpastream.com`, so the address can
+match more than one key.
+:::
+
+<Tabs groupId="pgp-new">
+<TabItem value="ed25519" label="Ed25519 (Recommended)" default>
+
+<dl className="key-facts">
+  <dt>User ID</dt>
+  <dd><code>TPA Stream (2026) &lt;dev@tpastream.com&gt;</code></dd>
+  <dt>Type</dt>
+  <dd>Ed25519 primary key (signing), Curve25519 encryption subkey</dd>
+  <dt>Created</dt>
+  <dd>2026-11-28, no expiry</dd>
+  <dt>Primary key fingerprint</dt>
+  <dd><code>326C 7033 372C 2CCB BAE7 E491 8602 BF73 BC4C ACC1</code></dd>
+  <dt>Encryption subkey fingerprint</dt>
+  <dd><code>C472 6923 CE00 8DDD F961 481C 44D6 6BAD 4045 0CDA</code></dd>
+  <dt>Download</dt>
+  <dd><a href="/keys/tpastream_pgp_2026.asc"><code>tpastream_pgp_2026.asc</code></a></dd>
+</dl>
+
+Import the key:
+
+```bash
+gpg --import tpastream_pgp_2026.asc
+```
+
+</TabItem>
+<TabItem value="nistp384" label="NIST P-384">
+
+For software that cannot use Curve25519.
+
+<dl className="key-facts">
+  <dt>User ID</dt>
+  <dd><code>TPA Stream (2026, NIST P-384) &lt;dev@tpastream.com&gt;</code></dd>
+  <dt>Type</dt>
+  <dd>NIST P-384 primary key (signing), NIST P-384 encryption subkey</dd>
+  <dt>Created</dt>
+  <dd>2026-11-28, no expiry</dd>
+  <dt>Primary key fingerprint</dt>
+  <dd><code>2297 9DAE 29EA A218 B43E CE4A 3146 3809 5309 6D4E</code></dd>
+  <dt>Encryption subkey fingerprint</dt>
+  <dd><code>D5AE 84EB 396D 6ACD CD7D 123F 5B9E A7E6 B381 7FFB</code></dd>
+  <dt>Download</dt>
+  <dd><a href="/keys/tpastream_pgp_2026_nistp384.asc"><code>tpastream_pgp_2026_nistp384.asc</code></a></dd>
+</dl>
+
+Import the key:
+
+```bash
+gpg --import tpastream_pgp_2026_nistp384.asc
+```
+
+</TabItem>
+</Tabs>
+
+## RSA keys {#rsa-keys}
+
+These are our original keys. They remain valid and in use.
+
+<Tabs groupId="rsa">
+<TabItem value="ssh" label="RSA SSH key" default>
+
+```text
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDDIxH0b8j/oSer4+qIBjfQC9+X2z4kplA82b42XDgiYz78FsmSsmtSgdaFaLoY3QWwFnC6LUF5LpazbQECycFn4PEuw0BwRIKaB9zNNXKxAZcKuWY1h87x+Xet1eYugo7xaiy5q2Srnxhyij/ur1GgR+j+hILRj/XWp79f5NOkcqwo1HVKDnpQU4vAvmWb5PjG16GI6t9uAp6uoECbwrALy7hyNyYS1X0UEw17TZTVL8K58WrtLMhQZuJLhlLHYFMRNw9p8fGckM1e+ACBxV85vX+QpMQAZNedWIam8nyj1/+7gHzmhUR1n4KdFRfv8AziNGQEc9jB4aaRlK80BRQT
+```
+
+<dl className="key-facts">
+  <dt>Type</dt>
+  <dd>RSA, 2048 bits</dd>
+  <dt>Fingerprint</dt>
+  <dd><code>SHA256:JyPGk56B85dTIHl3kwqDCjYEF8f3XJcafmJwWIR72wU</code></dd>
+  <dt>Download</dt>
+  <dd>
+    <div><a href="https://app.tpastream.com/static/stream_sftp.pub"><code>stream_sftp.pub</code></a> (OpenSSH format)</div>
+    <div><a href="https://app.tpastream.com/static/stream_sftp.ssh2"><code>stream_sftp.ssh2</code></a> (SSH2, RFC 4716 format)</div>
+  </dd>
+</dl>
+
+</TabItem>
+<TabItem value="pgp" label="RSA PGP key">
+
+<dl className="key-facts">
+  <dt>User ID</dt>
+  <dd><code>TPA Stream &lt;dev@tpastream.com&gt;</code></dd>
+  <dt>Type</dt>
+  <dd>RSA, 4096 bits</dd>
+  <dt>Created</dt>
+  <dd>2022-08-16</dd>
+  <dt>Primary key fingerprint</dt>
+  <dd><code>8465 E98E E115 7BF4 85C1 0886 728F 276B F5E1 8BBA</code></dd>
+  <dt>Encryption subkey fingerprint</dt>
+  <dd><code>A1E0 D013 8EEE 457B 8E80 1247 DC79 7235 1776 F9CA</code></dd>
+  <dt>Download</dt>
+  <dd><a href="https://app.tpastream.com/static/pgp.asc"><code>pgp.asc</code></a></dd>
+</dl>
+
+Import the key:
+
+```bash
+gpg --import pgp.asc
+```
+
+</TabItem>
+</Tabs>
+
+## Check the files
+
+Compare what you downloaded with the values above before you install
+or import anything.
+
+To print the fingerprint of an SSH key file:
+
+```bash
+ssh-keygen -lf tpastream_sftp_ed25519.pub
+```
+
+To print the fingerprints of a PGP key file:
+
+```bash
+gpg --show-keys --with-fingerprint --with-subkey-fingerprint tpastream_pgp_2026.asc
+```
+
+Use the name of the file you downloaded.
+
+## Install an SSH key
+
+1. Download the key file, or copy the key text from the code block above.
+2. Add the key to the `authorized_keys` file of the account on your SFTP
+   server that TPA Stream logs in to:
+
+   ```bash
+   cat tpastream_sftp_ed25519.pub >> ~/.ssh/authorized_keys
+   ```
+
+   Run this as that account, or edit the file by another method that
+   your server allows. Some SFTP products manage keys in their own
+   settings instead. In that case, upload the `.pub` file, or the
+   `.ssh2` file if the product needs that format.
+
+If our RSA key is already installed, add the new key beside it and
+tell us. We switch the connection to the new key and confirm before
+you remove the RSA key. See
+[We log in to your SFTP server](/upgrading-keys#we-log-in-to-your-sftp-server).
+
+## Encrypt a file for TPA Stream
+
+1. Import the PGP key once:
+
+   ```bash
+   gpg --import tpastream_pgp_2026.asc
+   ```
+
+2. Encrypt each file you send us. Name our key by its fingerprint:
+
+   ```bash
+   gpg --encrypt --recipient 326C7033372C2CCBBAE7E4918602BF73BC4CACC1 \
+     --output members.csv.gpg members.csv
+   ```
+
+   For the NIST P-384 key, use `22979DAE29EAA218B43ECE4A3146380953096D4E`.
+   For the RSA key, use `8465E98EE1157BF485C10886728F276BF5E18BBA`.
+
+We decrypt files encrypted to any of our published keys, old or new.
+You can switch keys whenever you want, and you do not need to tell us.
+
+GPG asks you to trust a newly imported key before it encrypts to it.
+After you have compared the fingerprints above, mark the key as trusted
+with `gpg --edit-key` followed by the fingerprint, and the `trust`
+command.
+
+## Check the signature on a file from TPA Stream
+
+If your delivery is set up with signing, each encrypted file we send
+you is also signed with one of our PGP keys. The signature is inside
+the encrypted file, so there is no separate signature file. GPG checks
+it when you decrypt:
+
+```bash
+gpg --decrypt --output claims.csv claims.csv.pgp
+```
+
+Look for a line like this in the output. It names the key that signed
+the file:
+
+```text
+gpg: Good signature from "TPA Stream (2026) <dev@tpastream.com>"
+```
+
+To have your deliveries signed with a new key, see
+[You verify our PGP signature](/upgrading-keys#you-verify-our-signature).
+
+## Our IP addresses
+
+Our outgoing connections come from a fixed set of addresses. See
+[Egress IP addresses](/api/security#egress-ip-addresses).
+
+## Questions
+
+Contact TPA Stream support at support@tpastream.com.

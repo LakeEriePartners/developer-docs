@@ -21,23 +21,65 @@ reading of RFC 7231. Use it when your endpoint received the post but
 deliberately chose to drop it (deduplication, business-rule mismatch,
 etc.) and you don't want TPA Stream to keep retrying.
 
-## TPAStream-Signature verification
+## Webhook signature verification
 
-Every webhook request includes a JWT signature in the
-`TPAStream-Signature` header. Use it to verify the request originated
-from TPA Stream and not some other party.
+Every webhook request carries two JWT signatures, in two headers. Use
+either one to verify the request originated from TPA Stream and not
+some other party. You do not need both.
 
-The signature can be verified using TPA Stream's SSH RSA public key,
-fetched from:
+| Header | Algorithm | Key |
+|---|---|---|
+| `TPAStream-Signature-Ed25519` (recommended for new integrations) | `EdDSA` (Ed25519) | [Our Ed25519 SSH key](/public-keys#new-ssh-keys) |
+| `TPAStream-Signature` (continues to be sent) | `RS256` | [Our RSA SSH key](/public-keys#rsa-keys) |
 
-```
-https://app.tpastream.com/keys
-```
-
-The JWT hashing algorithm is `RS256`.
+Both tokens carry the same claims: `iat` (the time we issued the
+token) and `exp` (one day after `iat`). The library you choose should
+support the algorithm of the header you verify, and should also
+support an `exp` check (though you can also do that yourself with a
+UTC timestamp).
 
 We **strongly recommend** verifying the signature on every webhook
 endpoint you wire up. Decoding examples in most languages live at
-[jwt.io](https://jwt.io). The library you choose must support
-`RS256` (nearly all do) and should also support an `exp` check
-(though you can also do that yourself with a UTC timestamp).
+[jwt.io](https://jwt.io).
+
+### TPAStream-Signature-Ed25519
+
+This header holds a JWT with the JOSE header
+`{"alg": "EdDSA", "typ": "JWT"}`, signed with our Ed25519 key. The
+public key is `tpastream_sftp_ed25519.pub`, in OpenSSH format. Download
+it from [Our public keys](/public-keys#new-ssh-keys) and compare its
+fingerprint, `SHA256:VTMgza5inttqJPLm3slSxbMpMRQUQEfsi6+Dq5peJbA`,
+with the value on that page.
+
+This Python example uses [PyJWT](https://pyjwt.readthedocs.io) with the
+`cryptography` package (`pip install pyjwt cryptography`):
+
+```python
+import jwt
+from cryptography.hazmat.primitives.serialization import load_ssh_public_key
+
+with open("tpastream_sftp_ed25519.pub", "rb") as f:
+    public_key = load_ssh_public_key(f.read())
+
+
+def verify_tpastream_signature(token):
+    # Raises jwt.InvalidTokenError if the signature or expiry is not valid.
+    return jwt.decode(
+        token,
+        public_key,
+        algorithms=["EdDSA"],
+        options={"require": ["iat", "exp"]},
+    )
+```
+
+Pass it the value of the `TPAStream-Signature-Ed25519` header.
+
+### TPAStream-Signature
+
+This header holds a JWT signed with TPA Stream's SSH RSA key. The JWT
+hashing algorithm is `RS256`. This header is unchanged and continues
+to be sent on every webhook. If you already verify it, you do not need
+to change anything.
+
+The public key is listed under
+[RSA keys](/public-keys#rsa-keys) on Our public keys.

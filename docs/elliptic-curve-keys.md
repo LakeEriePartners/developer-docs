@@ -1,20 +1,23 @@
 ---
 title: Using elliptic-curve keys
 sidebar_label: Using elliptic-curve keys
-description: How to use elliptic-curve keys for each kind of connection with TPA Stream, and how to switch an existing connection.
+description: How to move a connection with TPA Stream from an RSA key to an elliptic-curve key, and how to set up a new connection with one.
+keywords: [RSA, Ed25519, ECDSA, SSH keys, PGP keys, SFTP, key rotation]
 ---
 
 # Using elliptic-curve keys
 
-TPA Stream supports elliptic-curve keys everywhere you exchange data
-with us, and we recommend them for new connections. This page shows
-how to set one up, and how to switch an existing connection when you
-choose to. You can switch one connection at a time, and nothing stops
-working while you do.
+This is our guide for moving a connection with TPA Stream from an RSA
+key to an elliptic-curve key. It covers every kind of connection: SFTP
+in both directions, PGP, and our API. Each section gives the exact
+steps and the keys you need.
 
-RSA keys continue to work. We are moving our own connections to
-elliptic-curve keys over time as routine maintenance, and we contact
-you directly before anything changes for a connection of yours.
+We recommend elliptic-curve keys for new connections, and we are
+moving our own connections from RSA to them over time as routine
+maintenance. RSA keys continue to work in the meantime. You can move
+one connection at a time, nothing stops working while you do, and we
+contact you directly before anything changes for a connection of
+yours.
 
 Find your situation in the table, then follow that section.
 

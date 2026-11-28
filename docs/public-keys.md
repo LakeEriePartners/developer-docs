@@ -10,8 +10,8 @@ says what each key is for, where to download it, and how to check that
 you have the right file.
 
 We recommend the elliptic-curve keys for new connections. Our RSA keys
-remain valid, and existing connections keep working. To switch a
-connection to an elliptic-curve key, see
+remain valid, and existing connections keep working. To move a
+connection from an RSA key to an elliptic-curve key, see
 [Using elliptic-curve keys](/elliptic-curve-keys).
 
 These are **our** keys. To create a key for your own API access, see

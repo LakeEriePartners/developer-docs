@@ -95,12 +95,19 @@ GPG asks you to trust a newly imported key before it encrypts to it.
 After you have compared the fingerprints above, mark the key as trusted
 with `gpg --edit-key dev@tpastream.com` and the `trust` command.
 
-To check the signature on a file we send you, use `gpg --verify`. For
-a file with a separate signature file, name both:
+## Check the signature on a file from TPA Stream
+
+If your delivery is set up with signing, each encrypted file we send
+you is also signed with this key. The signature is inside the encrypted
+file, so there is no separate signature file. GPG checks it when you
+decrypt:
 
 ```bash
-gpg --verify members.csv.sig members.csv
+gpg --decrypt --output claims.csv claims.csv.pgp
 ```
+
+Look for a line that says `Good signature from "TPA Stream
+<dev@tpastream.com>"` in the output.
 
 ## Our IP addresses
 

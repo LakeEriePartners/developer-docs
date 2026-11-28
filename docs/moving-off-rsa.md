@@ -188,8 +188,10 @@ We have two new PGP keys:
 | [`tpastream_pgp_2026.asc`](pathname:///keys/tpastream_pgp_2026.asc) | Recommended | `326C 7033 372C 2CCB BAE7 E491 8602 BF73 BC4C ACC1` |
 | [`tpastream_pgp_2026_nistp384.asc`](pathname:///keys/tpastream_pgp_2026_nistp384.asc) | If your software cannot use Curve25519 | `2297 9DAE 29EA A218 B43E CE4A 3146 3809 5309 6D4E` |
 
-Both are OpenPGP version 4 keys with AES and SHA-2 preferences. GnuPG
-2.1 and later and current commercial OpenPGP products can read them.
+Both are OpenPGP version 4 keys with AES and SHA-2 preferences, and
+they work with current versions of GnuPG. If your software cannot read
+the recommended key, use the NIST P-384 key, which older and commercial
+OpenPGP products support more widely.
 
 1. Import the key you chose:
 

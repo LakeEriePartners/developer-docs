@@ -58,8 +58,9 @@ do. Both files of a pair hold the same key.
 
 Use the Ed25519 key unless your software cannot use Curve25519. In
 that case, use the NIST P-384 key. Both are OpenPGP version 4 keys with
-AES and SHA-2 preferences. GnuPG 2.1 and later and current commercial
-OpenPGP products can read them.
+AES and SHA-2 preferences, and they work with current versions of
+GnuPG. Older and commercial OpenPGP products support the NIST P-384 key
+more widely.
 
 | File | What it is |
 |---|---|

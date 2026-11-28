@@ -70,11 +70,11 @@ matches the one shown in the app, the key you uploaded is the key you
 are signing with. If they differ, you uploaded a different key, and
 your requests will fail with `401 — JWT could not be verified`.
 
-## Replacing an RSA key {#replacing-an-rsa-key}
+## Switching from an RSA key {#replacing-an-rsa-key}
 
-RSA keys you registered earlier keep working for now. To move to an
-Ed25519 key, add the new key first and remove the old one last, so
-your requests never stop:
+RSA keys you registered earlier keep working. If you would like to
+switch to an Ed25519 key, add the new key first and remove the old one
+last, so your requests never stop:
 
 1. Create an Ed25519 key as described at the top of this page.
 2. Upload its public half on the
@@ -87,4 +87,4 @@ your requests never stop:
 5. Delete the RSA key on the same page.
 
 For our other keys and file exchange, see
-[Moving off RSA](/moving-off-rsa).
+[Using elliptic-curve keys](/elliptic-curve-keys).

@@ -1,35 +1,41 @@
 ---
-title: Moving off RSA
-sidebar_label: Moving off RSA
-description: How to move each connection with TPA Stream from RSA keys to elliptic-curve keys, at your own pace.
+title: Using elliptic-curve keys
+sidebar_label: Using elliptic-curve keys
+description: How to use elliptic-curve keys for each kind of connection with TPA Stream, and how to switch an existing connection.
 ---
 
-# Moving off RSA
+# Using elliptic-curve keys
 
 TPA Stream supports elliptic-curve keys everywhere you exchange data
-with us. This page tells you how to move each connection from RSA to
-elliptic-curve keys. You can move quickly or at your own pace. You can
-move one connection at a time, and nothing stops working while you do.
+with us, and we recommend them for new connections. This page shows
+how to set one up, and how to switch an existing connection when you
+choose to. You can switch one connection at a time, and nothing stops
+working while you do.
+
+RSA keys continue to work. We are moving our own connections to
+elliptic-curve keys over time as routine maintenance, and we contact
+you directly before anything changes for a connection of yours.
 
 Find your situation in the table, then follow that section.
 
-| Area | We recommend | We also support | Being retired |
-|---|---|---|---|
-| [Your key for our SFTP server](#you-use-our-sftp-server) | Ed25519 | ECDSA | RSA login keys |
-| [Our key for your SFTP server](#we-log-in-to-your-sftp-server) | Ed25519 (new key) | ECDSA NIST P-256 (new key) | RSA 2048 (current key) |
-| [Our PGP key for files you encrypt](#you-encrypt-files-for-us) | Ed25519 and Curve25519 (new key) | NIST P-384 (new key) | RSA 4096 (current key) |
-| [Our PGP signature on files we send](#you-verify-our-signature) | Ed25519 (new key) | NIST P-384 (new key) | RSA 4096 (current key) |
-| [Your key for our API](#you-call-our-api-with-an-ssh-key) | Ed25519 | ECDSA. RSA keys you registered earlier keep working for now. | None |
-| [SFTP session encryption](#sftp-encryption-settings) | Curve25519 key exchange today, post-quantum hybrid key exchange once added with the update; AES-GCM ciphers | Other elliptic-curve and larger Diffie-Hellman key exchange, AES-CTR ciphers with SHA-2 message authentication | Diffie-Hellman group 14, ChaCha20-Poly1305, SHA-1 and non-ETM message authentication, UMAC, `ssh-rsa` host key signatures |
-| HTTPS | ECDSA certificates, already in place on every TPA Stream hostname | | Nothing to change |
+| Area | We recommend | Also supported |
+|---|---|---|
+| [Your key for our SFTP server](#you-use-our-sftp-server) | Ed25519 | ECDSA, RSA |
+| [Our key for your SFTP server](#we-log-in-to-your-sftp-server) | Ed25519 | ECDSA NIST P-256, RSA 2048 (our original key) |
+| [Our PGP key for files you encrypt](#you-encrypt-files-for-us) | Ed25519 with Curve25519 | NIST P-384, RSA 4096 (our original key) |
+| [Our PGP signature on files we send](#you-verify-our-signature) | Ed25519 | NIST P-384, RSA 4096 (our original key) |
+| [Your key for our API](#you-call-our-api-with-an-ssh-key) | Ed25519 | ECDSA, RSA |
+| [SFTP session encryption](#sftp-encryption-settings) | Curve25519 key exchange with AES-GCM ciphers | See the [full list](#sftp-encryption-settings), which also covers a few older options we are phasing out |
+| HTTPS | ECDSA certificates, already in place on every TPA Stream hostname | |
 
-Our current RSA keys stay valid while you move. Download links and
-fingerprints for every key are on [Our public keys](/public-keys).
+Download links and fingerprints for every key are on
+[Our public keys](/public-keys).
 
 ## You upload to or download from our SFTP server {#you-use-our-sftp-server}
 
 Our SFTP server is `sftp.data.tpastream.com`, port 22. It accepts
-Ed25519 and ECDSA login keys today.
+Ed25519, ECDSA and RSA login keys. To set up or switch to an
+elliptic-curve key:
 
 1. Create an Ed25519 key on the system that connects to us:
 
@@ -58,10 +64,11 @@ Ed25519 and ECDSA login keys today.
 
 ### Encryption settings {#sftp-encryption-settings}
 
-We are updating the encryption settings on our SFTP server. We contact
-each partner before the change. Your client needs at least one option
-from each group below. You can ask us at any time to check your
-connection.
+We are updating the encryption settings on our SFTP server, in line
+with our hosting provider's current recommended list. We contact each
+partner before the change. Your client needs at least one option from
+each group below, and current SFTP software already has them. You can
+ask us at any time to check your connection.
 
 **Options we support and will keep:**
 
@@ -75,7 +82,7 @@ connection.
 Message authentication applies only to the CTR ciphers. The GCM
 ciphers do not use a separate message authentication option.
 
-**Options being retired with the update:**
+**Older options that the update phases out:**
 
 | Group | Options |
 |---|---|
@@ -150,8 +157,9 @@ needs it. See [Our public keys](/public-keys#new-ssh-keys).
    ssh-keygen -lf tpastream_sftp_ed25519.pub
    ```
 
-2. Add it to the account we log in to, **beside** our current RSA key.
-   Do not remove the RSA key yet.
+2. Add it to the account we log in to. If our RSA key is already
+   installed there, add the new key **beside** it and leave the RSA
+   key in place for now.
 
    ```bash
    cat tpastream_sftp_ed25519.pub >> ~/.ssh/authorized_keys
@@ -165,7 +173,7 @@ needs it. See [Our public keys](/public-keys#new-ssh-keys).
 4. We switch that connection to the new key, run a transfer, and
    confirm with you. If we have more than one connection to you, we can
    switch them one at a time.
-5. After we confirm, remove our RSA key. In `authorized_keys` it is
+5. After we confirm, you can remove our RSA key. In `authorized_keys` it is
    the line that starts with `ssh-rsa` and has the fingerprint
    `SHA256:JyPGk56B85dTIHl3kwqDCjYEF8f3XJcafmJwWIR72wU`. To print the
    fingerprint of every line in the file:
@@ -215,13 +223,13 @@ OpenPGP products support more widely.
    For the NIST P-384 key, use
    `22979DAE29EAA218B43ECE4A3146380953096D4E`.
 
-Use the fingerprint, not the email address. Our old and new keys share
+Use the fingerprint, not the email address. Our keys share
 the address `dev@tpastream.com`, so `--recipient dev@tpastream.com` can
 match more than one key.
 
 No coordination is needed. We decrypt files encrypted to any of our
-published keys, old or new. You can switch whenever you want, and you
-do not need to tell us.
+published keys. You can switch whenever you want, and you do not need
+to tell us.
 
 ## You verify our PGP signature {#you-verify-our-signature}
 
@@ -243,27 +251,24 @@ signature with our public key.
 
 ## You call our API with an SSH key {#you-call-our-api-with-an-ssh-key}
 
-Our API accepts Ed25519 and ECDSA keys for signed requests. RSA keys
-you registered earlier keep working for now. To create a new key and
-replace an RSA key, see
+Our API accepts Ed25519, ECDSA and RSA keys for signed requests, and
+we recommend Ed25519. To create a key, or to switch from an RSA key,
+see
 [Generating an SSH Key](/api/ssh-keys#replacing-an-rsa-key).
 
 ## Why elliptic-curve keys {#why-elliptic-curve-keys}
 
-Elliptic-curve keys are the default for new keys in current versions
-of OpenSSH and GnuPG. They are much smaller than RSA keys of the same
-strength, so keys and signatures are shorter. They rest on
-a different mathematical problem from RSA: elliptic-curve discrete
-logarithms rather than factoring large numbers.
+Elliptic-curve keys have been the default for new keys in OpenSSH and
+GnuPG for several years. They are much smaller than RSA keys of
+comparable strength, so keys and signatures are shorter and signing is
+faster. Offering them alongside RSA lets each partner use what their
+own security policy prefers.
 
-Elliptic-curve keys are not post-quantum. The post-quantum key
-exchange options that come with the SFTP update protect the SFTP
-session itself.
+## Timing {#timing}
 
-## If you cannot change yet {#if-you-cannot-change-yet}
-
-Tell us at support@tpastream.com, and we plan around your schedule.
-Our RSA keys stay available while a partner still depends on them.
+This page sets no deadline. Switch when it suits you. If we plan a
+change that affects one of your connections, we tell you directly and
+work around your schedule. Our RSA keys remain available.
 
 ## Questions
 

@@ -5,7 +5,7 @@ const sidebars: SidebarsConfig = {
     "intro",
     "getting-started",
     "public-keys",
-    "moving-off-rsa",
+    "elliptic-curve-keys",
     {
       type: "category",
       label: "Connect SDK",

@@ -25,3 +25,75 @@
   --ifm-color-primary-lightest: #afd2f4;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
 }
+
+/* Public keys page: "Which key do I need?" cards and key detail lists. */
+.key-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 2rem;
+}
+
+.key-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem;
+  border: 1px solid var(--ifm-toc-border-color);
+  border-radius: var(--ifm-global-radius);
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.key-card:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
+
+.key-card strong {
+  font-size: 1rem;
+}
+
+.key-card__label {
+  color: var(--ifm-color-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.key-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1.5rem;
+  margin: 1rem 0;
+}
+
+.key-facts dt {
+  color: var(--ifm-color-emphasis-700);
+  font-weight: 600;
+}
+
+.key-facts dd p {
+  margin: 0 0 0.25rem;
+}
+
+.key-facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .key-facts {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .key-facts dd {
+    margin-bottom: 0.75rem;
+  }
+}

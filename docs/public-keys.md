@@ -106,8 +106,11 @@ decrypt:
 gpg --decrypt --output claims.csv claims.csv.pgp
 ```
 
-Look for a line that says `Good signature from "TPA Stream
-<dev@tpastream.com>"` in the output.
+Look for this line in the output:
+
+```text
+gpg: Good signature from "TPA Stream <dev@tpastream.com>"
+```
 
 ## Our IP addresses
 

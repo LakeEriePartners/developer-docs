@@ -29,6 +29,7 @@ Find your situation in the table, then follow that section.
 | [Our PGP key for files you encrypt](#you-encrypt-files-for-us) | Ed25519 with Curve25519 | NIST P-384, RSA 4096 (our original key) |
 | [Our PGP signature on files we send](#you-verify-our-signature) | Ed25519 | NIST P-384, RSA 4096 (our original key) |
 | [Your key for our API](#you-call-our-api-with-an-ssh-key) | Ed25519 | ECDSA, RSA |
+| [Our signature on webhooks](#you-verify-our-webhook-signature) | Ed25519 (`TPAStream-Signature-Ed25519` header) | RSA (`TPAStream-Signature` header, still sent) |
 | [SFTP session encryption](#sftp-encryption-settings) | Curve25519 key exchange with AES-GCM ciphers | See the [full list](#sftp-encryption-settings), which also covers a few older options we are phasing out |
 | HTTPS | ECDSA certificates, already in place on every TPA Stream hostname | |
 
@@ -259,6 +260,28 @@ Our API accepts Ed25519, ECDSA and RSA keys for signed requests, and
 we recommend Ed25519. To create a key, or to switch from an RSA key,
 see
 [Generating an SSH Key](/api/ssh-keys#replacing-an-rsa-key).
+
+## You verify our webhook signature {#you-verify-our-webhook-signature}
+
+Every webhook we send carries two signatures, in two headers:
+
+- `TPAStream-Signature-Ed25519` is signed with our Ed25519 key. We
+  recommend it for new integrations.
+- `TPAStream-Signature` is signed with our RSA key. It remains valid
+  and continues to be sent, exactly as before.
+
+Both headers are sent on every webhook, so you can verify either one.
+To use the Ed25519 signature:
+
+1. Download `tpastream_sftp_ed25519.pub` from
+   [Our public keys](/public-keys#new-ssh-keys) and check its
+   fingerprint.
+2. Verify the JWT in the `TPAStream-Signature-Ed25519` header with that
+   key, using the `EdDSA` algorithm. A Python example is on
+   [Webhook Security](/connect/webhook-security).
+
+No coordination is needed. You can switch whenever you want, with no
+downtime, and you do not need to tell us.
 
 ## Why the modern key types {#why-modern-keys}
 

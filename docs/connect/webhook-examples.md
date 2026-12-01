@@ -193,3 +193,36 @@ the field is omitted from the payload entirely.
   }
 }
 ```
+
+## Premium webhook
+
+A Part B premium first confirmed from a Medicare.gov crawl. See the
+[Premium Webhook](/connect/webhooks-premium) page for every field and
+for when `action` is `updated`.
+
+```json
+{
+  "data": {
+    "event": "new_premium",
+    "action": "created",
+    "premium_id": "4821-medicare_part_b-2026-11",
+    "premium_row_id": 99102,
+    "member": { "id": 4821, "employer": { "id": 77 } },
+    "policy_holder": { "id": 189162 },
+    "payer": { "id": 1203, "name": "Medicare" },
+    "premium_type": "medicare_part_b",
+    "label": "Medicare Part B premium",
+    "carrier_name": "Medicare",
+    "plan_name": null,
+    "coverage_month": "2026-11-01",
+    "coverage_month_end": "2026-11-30",
+    "amount": "202.90",
+    "source": "crawl",
+    "status": "confirmed",
+    "confidence": "high",
+    "confirmed_at": "2026-11-02T09:41:27.118834+00:00",
+    "premium_statement_id": null,
+    "modified": "2026-11-02T09:41:27.118834+00:00"
+  }
+}
+```

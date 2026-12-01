@@ -46,6 +46,9 @@ application via:
 - [Login Problem Webhook](/connect/webhooks-login-problem) — fires
   when a connected carrier login stops working (or starts working
   again).
+- [Premium Webhook](/connect/webhooks-premium) — fires when an
+  insurance premium is confirmed for a member, or changes (tenants
+  with premium substantiation only).
 
 All webhook payloads are signed; see
 [Webhook Security](/connect/webhook-security) before you wire any of

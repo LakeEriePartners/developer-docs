@@ -8,8 +8,9 @@ sidebar_label: Events Feed
 The events feed is the **durable companion to the webhooks**. Every
 occurrence that fires (or would fire) a
 [Claim Webhook](/connect/webhooks-claim),
-[First Crawl Completion Webhook](/connect/webhooks-crawl), or
-[Login Problem Webhook](/connect/webhooks-login-problem) is also
+[First Crawl Completion Webhook](/connect/webhooks-crawl),
+[Login Problem Webhook](/connect/webhooks-login-problem), or
+[Premium Webhook](/connect/webhooks-premium) is also
 recorded as an immutable event you can read back with a simple
 cursor-paged GET.
 
@@ -47,7 +48,7 @@ API key. Results are scoped to your tenant.
 | Parameter | Default | Description |
 |---|---|---|
 | `after` | `0` | Cursor: return only events with `id` greater than this. Pass the highest `id` you've processed. |
-| `types` | all | Comma-separated filter: `new_claim`, `crawl_completion`, `login_problem`. |
+| `types` | all | Comma-separated filter: `new_claim`, `crawl_completion`, `login_problem`, `new_premium`. |
 | `limit` | `100` | Page size, 1–1000. |
 
 ### Response
@@ -89,12 +90,15 @@ paging with `after=<last id>` until it comes back `false`.
 | `new_claim` | A claim is retrieved or updated for one of your members (same trigger as the [Claim Webhook](/connect/webhooks-claim)). | `claim_medical_id`, `policy_holder_id` |
 | `crawl_completion` | A first crawl completion is posted for a policy holder (same trigger as the [First Crawl Completion Webhook](/connect/webhooks-crawl); recorded for tenants with that webhook configured). | `crawl_id`, `policy_holder_id`, `success`, `crawl_claim_ids` |
 | `login_problem` | A policy holder's login state changes (same trigger as the [Login Problem Webhook](/connect/webhooks-login-problem)). | `policy_holder_id`, `payer_id`, `login_problem` |
+| `new_premium` | A confirmed premium is first sent, or changes, for one of your members (same trigger as the [Premium Webhook](/connect/webhooks-premium); only for tenants with premium substantiation). | `premium_id`, `premium_row_id`, `action`, `member_id`, `policy_holder_id`, `premium_type`, `coverage_month`, `amount`, `source` |
 
 Events are deliberately **thin**: they carry identifiers and the state
 change, not full resources. Fetch the full record through the REST API
 when you need it (for example `claim_medical_id` → the claims API).
-Unlike webhooks, `new_claim` and `login_problem` events are recorded
-whether or not you have the corresponding webhook URL configured.
+Unlike webhooks, `new_claim`, `login_problem` and `new_premium` events
+are recorded whether or not you have the corresponding webhook URL
+configured. For a `new_premium` event, the full record is
+`GET /api/member/<member_id>/premium`; match it on `premium_row_id`.
 
 ## Consuming the feed
 

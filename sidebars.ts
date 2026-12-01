@@ -17,6 +17,7 @@ const sidebars: SidebarsConfig = {
         "connect/webhooks-claim",
         "connect/webhooks-crawl",
         "connect/webhooks-login-problem",
+        "connect/webhooks-premium",
         "connect/webhook-security",
         "connect/webhook-examples",
         "connect/events-feed",

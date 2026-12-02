@@ -1,24 +1,22 @@
 ---
-title: Upgrading to modern SSH and PGP keys
+title: Choosing SSH and PGP keys
 sidebar_label: Connection hardening
-description: How to replace an RSA key with a modern key type (Ed25519 or ECDSA) on any connection with TPA Stream, and how to set up a new connection with one.
+description: The key types TPA Stream supports on every connection (Ed25519, ECDSA and RSA), and how to add or switch a key.
 keywords: [RSA, Ed25519, ECDSA, SSH keys, PGP keys, SFTP, key rotation]
 ---
 
-# Upgrading to modern SSH and PGP keys
+# Choosing SSH and PGP keys
 
-This is our guide for replacing an RSA key with a modern key type,
-such as Ed25519, on any connection with TPA Stream. It covers every
-kind of connection: SFTP
-in both directions, PGP, and our API. Each section gives the exact
-steps and the keys you need.
+This is our guide to the key types TPA Stream supports on every
+connection, and how to add or switch a key. It covers every kind of
+connection: SFTP in both directions, PGP, webhooks, and our API. Each
+section gives the exact steps and the keys you need.
 
-We recommend the modern key types for new connections, and we are
-moving our own connections from RSA to them over time as routine
-hardening. RSA keys continue to work in the meantime. You can move
-one connection at a time, nothing stops working while you do, and we
-contact you directly before anything changes for a connection of
-yours.
+We support Ed25519, ECDSA and RSA keys. We recommend Ed25519 for new
+connections. RSA keys remain fully supported. If you choose to switch
+a key, you can move one connection at a time, nothing stops working
+while you do, and we contact you directly before anything changes for
+a connection of yours.
 
 Find your situation in the table, then follow that section.
 
@@ -87,6 +85,11 @@ ask us at any time to check your connection.
 Message authentication applies only to the CTR ciphers. The GCM
 ciphers do not use a separate message authentication option.
 
+Each post-quantum hybrid option combines a newer method with an
+established elliptic-curve method, and the connection stays secure as
+long as either one holds. Your client does not need them: any option
+from the "available today" row works.
+
 **Older options that the update phases out:**
 
 | Group | Options |
@@ -95,6 +98,10 @@ ciphers do not use a separate message authentication option.
 | Ciphers | `chacha20-poly1305@openssh.com` |
 | Message authentication | `hmac-sha1`, `hmac-sha1-etm@openssh.com`, `hmac-sha2-256`, `hmac-sha2-512` (the forms without `etm`), and all `umac-*` options |
 | Host key signature | `ssh-rsa` (SHA-1). After the update, our server offers its host key with `rsa-sha2-256` and `rsa-sha2-512` signatures only. |
+
+This list concerns older connection settings, most of them based on
+SHA-1. It does not affect RSA keys: RSA login keys keep working, and
+our server keeps its RSA host key.
 
 Host key changes, if any, will be announced on this page and to each
 partner in advance.
@@ -283,20 +290,22 @@ To use the Ed25519 signature:
 No coordination is needed. You can switch whenever you want, with no
 downtime, and you do not need to tell us.
 
-## Why the modern key types {#why-modern-keys}
+## Why we offer more than one key type {#why-modern-keys}
 
 Ed25519 and ECDSA are elliptic-curve keys. They have been the default
 for new keys in OpenSSH and
 GnuPG for several years. They are much smaller than RSA keys of
 comparable strength, so keys and signatures are shorter and signing is
 faster. Offering them alongside RSA lets each partner use what their
-own security policy prefers.
+own security policy prefers. Supporting several key types also means
+a connection never depends on a single algorithm.
 
 ## Timing {#timing}
 
 This page sets no deadline. Switch when it suits you. If we plan a
 change that affects one of your connections, we tell you directly and
-work around your schedule. Our RSA keys remain available.
+work around your schedule. Our RSA keys remain supported, and we have
+no plan to withdraw them.
 
 ## Questions
 

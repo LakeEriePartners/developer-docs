@@ -29,8 +29,8 @@ Find your situation in the table, then follow that section.
 | [Our PGP signature on files we send](#you-verify-our-signature) | Ed25519 | NIST P-384, RSA 4096 (our original key) |
 | [Your key for our API](#you-call-our-api-with-an-ssh-key) | RSA 4096 | Ed25519, ECDSA |
 | [Our signature on webhooks](#you-verify-our-webhook-signature) | Ed25519 (`TPAStream-Signature-Ed25519` header) | RSA (`TPAStream-Signature` header, still sent) |
-| [SFTP session encryption](#sftp-encryption-settings) | Post-quantum hybrid key exchange where your client has it, otherwise Curve25519 or NIST P-384 key exchange, with AES-GCM ciphers | See the [full list](#sftp-encryption-settings), which also covers a few older options we are phasing out |
-| HTTPS | ECDSA P-384 certificates on every TPA Stream hostname | |
+| [SFTP session encryption](#sftp-encryption-settings) | Curve25519 or NIST P-384 key exchange with AES-GCM ciphers | See the [full list](#sftp-encryption-settings), which also covers a few older options we are phasing out |
+| HTTPS | ECDSA P-384 certificates on our customer-facing hostnames | |
 
 Download links and fingerprints for every key are on
 [Our public keys](/public-keys).

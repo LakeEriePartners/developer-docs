@@ -14,7 +14,8 @@ keys are also the keys you use to verify our
 says what each key is for, where to download it, and how to check that
 you have the right file.
 
-We recommend the newer keys for new connections. Our RSA keys
+For a new connection we suggest our RSA 4096 key. Our Ed25519 and
+ECDSA keys are also available. Our original RSA keys
 remain valid and in use, and existing connections keep working. To add
 or switch a key on a connection, see
 [Choosing SSH and PGP keys](/upgrading-keys).
@@ -48,8 +49,9 @@ When TPA Stream logs in to your SFTP server to deliver or collect
 files, it uses one of these keys. You install the public key for the
 login that we use on your server.
 
-Use the Ed25519 key unless your SFTP server cannot accept Ed25519. In
-that case, use the ECDSA key.
+We suggest the RSA 4096 key, which every SFTP product supports. If you
+prefer an elliptic-curve key, use the Ed25519 key, or the ECDSA key if
+your SFTP server cannot accept Ed25519.
 
 :::tip
 Compare the fingerprint with the value on this page before you install
@@ -57,7 +59,28 @@ a key. See [Check the files](#check-the-files).
 :::
 
 <Tabs groupId="ssh-new">
-<TabItem value="ed25519" label="Ed25519 (Recommended)" default>
+<TabItem value="rsa4096" label="RSA 4096 (Suggested)" default>
+
+```text
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCVbug2F2e+hbgED1l7IleX8H3MAfRJqApOjmeNlb0HkoO1a0SfM6IBVDZdtwHsA4W2SN4TLOWDQKGuScfF6PEC9YFn5ExBh3+U8RK3IRUkVRm4SYPZR3Lsu9wIzHzurKcqMklSDoU0mrIaO0ngPfhWb/d/gQF0dkyVyo3sGjaVZ9ujHRregXkjcbvq1KSHFyAgooIm7jsMeFNpnFuyWBDHxqHzSuIhAj5qj3rYkp5n+ZSvNPU1Ty4oDkGE4zrm9Iaj58O1ClLbXItfv0Xybad74+20sPHoetOUQ5sj1fU4u3TDrk26dIyO6/SsFeiDOmbPWlYmLGlgKbdcbyrBLAbvB70F7NP7i431Q8L2hgexEg012f6lEmhL8v8gMw0miQuxGz3xXt5YRnviDYKirG5sUZ23LSyUEwWdfyCQYjwZqWquCKr9O7njb4bIzKDOCQkUmqLnQuF0qsvzA0BySMdCMs94q1phLNt8WFZgBmZ/xl5bJiOGLHG+gqJK7bO0Oug9DUovUGiDUTRNnhJJYhM9noQmkT4Iwc7nKdT5iqnsfbtyXTBXcI1x83dzLz73UZGcu3+JVtSPwK5RLIS/RjOwsAfVZHulSrhKM6LLDGHqOb/9MYiOeOpGaKtQkv23cmMZdxwci/lPoxoFDRxVHljJTY6zOxKr22j3vF/ViLZNhw== tpastream-sftp-rsa4096-2026
+```
+
+<dl className="key-facts">
+  <dt>Type</dt>
+  <dd>RSA, 4096 bits</dd>
+  <dt>Created</dt>
+  <dd>2026-12-04, no expiry</dd>
+  <dt>Fingerprint</dt>
+  <dd><code>SHA256:ZbZmvd1bBaIOO3b6+SXSU3cTpTx1ZEheimX1+WCqAks</code></dd>
+  <dt>Download</dt>
+  <dd>
+    <div><a href="/keys/tpastream_sftp_rsa4096.pub"><code>tpastream_sftp_rsa4096.pub</code></a> (OpenSSH format)</div>
+    <div><a href="/keys/tpastream_sftp_rsa4096.ssh2"><code>tpastream_sftp_rsa4096.ssh2</code></a> (SSH2, RFC 4716 format)</div>
+  </dd>
+</dl>
+
+</TabItem>
+<TabItem value="ed25519" label="Ed25519">
 
 ```text
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICtE36JtzsuAqXIpG+pCVmzH7abdtORhb4ZPVT40L17Z tpastream-sftp-ed25519-2026
@@ -125,7 +148,7 @@ match more than one key.
 :::
 
 <Tabs groupId="pgp-new">
-<TabItem value="ed25519" label="Ed25519 (Recommended)" default>
+<TabItem value="ed25519" label="Ed25519" default>
 
 <dl className="key-facts">
   <dt>User ID</dt>
@@ -177,7 +200,7 @@ gpg --import tpastream_pgp_2026_nistp384.asc
 </TabItem>
 </Tabs>
 
-## RSA keys {#rsa-keys}
+## Original RSA keys {#rsa-keys}
 
 These are our original keys. They remain valid and in use.
 
@@ -235,7 +258,7 @@ or import anything.
 To print the fingerprint of an SSH key file:
 
 ```bash
-ssh-keygen -lf tpastream_sftp_ed25519.pub
+ssh-keygen -lf tpastream_sftp_rsa4096.pub
 ```
 
 To print the fingerprints of a PGP key file:
@@ -253,7 +276,7 @@ Use the name of the file you downloaded.
    server that TPA Stream logs in to:
 
    ```bash
-   cat tpastream_sftp_ed25519.pub >> ~/.ssh/authorized_keys
+   cat tpastream_sftp_rsa4096.pub >> ~/.ssh/authorized_keys
    ```
 
    Run this as that account, or edit the file by another method that
@@ -261,9 +284,9 @@ Use the name of the file you downloaded.
    settings instead. In that case, upload the `.pub` file, or the
    `.ssh2` file if the product needs that format.
 
-If our RSA key is already installed, add the new key beside it and
+If our original RSA key is already installed, add the new key beside it and
 tell us. We switch the connection to the new key and confirm before
-you remove the RSA key. See
+you remove the original RSA key. See
 [We log in to your SFTP server](/upgrading-keys#we-log-in-to-your-sftp-server).
 
 ## Encrypt a file for TPA Stream

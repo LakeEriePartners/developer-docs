@@ -183,7 +183,7 @@ will tell you what's wrong. The most frequent causes:
   Ed25519, and ECDSA on the NIST P-256, P-384, and P-521 curves. DSA
   keys and ECDSA on other curves (e.g. `secp256k1`) are rejected at
   upload time. If you generated a DSA key, regenerate with one of the
-  supported types (`ssh-keygen -t ed25519` is the modern default).
+  supported types (for example `ssh-keygen -t rsa -b 4096`).
 
 ## API tokens (legacy) {#api-tokens-legacy}
 

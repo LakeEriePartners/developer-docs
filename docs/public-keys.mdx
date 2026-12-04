@@ -200,7 +200,7 @@ gpg --import tpastream_pgp_2026_nistp384.asc
 </TabItem>
 </Tabs>
 
-## RSA keys {#rsa-keys}
+## Original RSA keys {#rsa-keys}
 
 These are our original keys. They remain valid and in use.
 
@@ -258,7 +258,7 @@ or import anything.
 To print the fingerprint of an SSH key file:
 
 ```bash
-ssh-keygen -lf tpastream_sftp_ed25519.pub
+ssh-keygen -lf tpastream_sftp_rsa4096.pub
 ```
 
 To print the fingerprints of a PGP key file:
@@ -276,7 +276,7 @@ Use the name of the file you downloaded.
    server that TPA Stream logs in to:
 
    ```bash
-   cat tpastream_sftp_ed25519.pub >> ~/.ssh/authorized_keys
+   cat tpastream_sftp_rsa4096.pub >> ~/.ssh/authorized_keys
    ```
 
    Run this as that account, or edit the file by another method that
@@ -284,9 +284,9 @@ Use the name of the file you downloaded.
    settings instead. In that case, upload the `.pub` file, or the
    `.ssh2` file if the product needs that format.
 
-If our RSA key is already installed, add the new key beside it and
+If our original RSA key is already installed, add the new key beside it and
 tell us. We switch the connection to the new key and confirm before
-you remove the RSA key. See
+you remove the original RSA key. See
 [We log in to your SFTP server](/upgrading-keys#we-log-in-to-your-sftp-server).
 
 ## Encrypt a file for TPA Stream

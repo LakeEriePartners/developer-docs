@@ -25,14 +25,14 @@ To generate an SSH keypair:
    ssh-keygen -t ed25519
    ```
 
-   If your software cannot use Ed25519, create an ECDSA key instead:
+   If your software cannot use Ed25519, create an ECDSA P-384 key instead:
 
    ```bash
-   ssh-keygen -t ecdsa -b 256
+   ssh-keygen -t ecdsa -b 384
    ```
 
    Each command creates a new SSH keypair. We also accept ECDSA keys on
-   the NIST P-384 and P-521 curves (`-b 384` or `-b 521`). Later steps
+   the NIST P-521 curve (`-b 521`). Later steps
    on this page and in [Authentication](/api/authentication) work the
    same for every key type; use the file names of the key you created,
    such as `~/.ssh/id_rsa` for RSA or `~/.ssh/id_ed25519` for Ed25519.

@@ -12,8 +12,30 @@ holder). The full parameter and response reference is in the
 
 Cards are collected automatically during the normal crawl, for supported
 carriers only. The "current" cards are the cards returned by the most
-recent crawl that returned cards. Blue Cross Blue Shield of Arizona is
-the first supported carrier.
+recent crawl that returned cards.
+
+## Carriers with ID cards today
+
+Last updated: December 4, 2026
+
+- Aetna
+- Blue Cross Blue Shield of Arizona
+- Blue Cross Blue Shield of Illinois
+- Blue Cross Blue Shield of Montana
+- Blue Cross Blue Shield of New Mexico
+- Blue Cross Blue Shield of Oklahoma
+- Blue Cross Blue Shield of Tennessee
+- Blue Cross Blue Shield of Texas
+- Blue Shield of California
+- Cigna
+- Horizon Blue Cross Blue Shield of New Jersey
+- Premera Blue Cross
+- UnitedHealthcare
+
+A card appears after the member's next successful sync with the carrier.
+Not every member on a listed carrier will have a card, because some
+carriers show no card for some plans. This list will change as carriers
+are added.
 
 ## Response
 

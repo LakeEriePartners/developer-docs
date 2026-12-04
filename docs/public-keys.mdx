@@ -14,8 +14,8 @@ keys are also the keys you use to verify our
 says what each key is for, where to download it, and how to check that
 you have the right file.
 
-For a new connection we suggest our RSA 4096 key. Our Ed25519 and
-ECDSA keys are also available. Our original RSA keys
+For a new connection we suggest our RSA 4096 key. Our Ed25519 key is
+also available. Our original RSA keys
 remain valid and in use, and existing connections keep working. To add
 or switch a key on a connection, see
 [Choosing SSH and PGP keys](/upgrading-keys).
@@ -50,8 +50,7 @@ files, it uses one of these keys. You install the public key for the
 login that we use on your server.
 
 We suggest the RSA 4096 key, which every SFTP product supports. If you
-prefer an elliptic-curve key, use the Ed25519 key, or the ECDSA key if
-your SFTP server cannot accept Ed25519.
+prefer an elliptic-curve key, use the Ed25519 key.
 
 :::tip
 Compare the fingerprint with the value on this page before you install
@@ -97,29 +96,6 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICtE36JtzsuAqXIpG+pCVmzH7abdtORhb4ZPVT40L17Z
   <dd>
     <div><a href="/keys/tpastream_sftp_ed25519.pub"><code>tpastream_sftp_ed25519.pub</code></a> (OpenSSH format)</div>
     <div><a href="/keys/tpastream_sftp_ed25519.ssh2"><code>tpastream_sftp_ed25519.ssh2</code></a> (SSH2, RFC 4716 format)</div>
-  </dd>
-</dl>
-
-</TabItem>
-<TabItem value="ecdsa" label="ECDSA">
-
-For servers that cannot accept Ed25519.
-
-```text
-ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBLe1dMAvVL662ZGiG5hh3scX8yGAPIUGbrPhxf64UKK6wSPCE9M+uHb8/Z232j21eRgpf4JYq+CjCjcOb933HQ4= tpastream-sftp-ecdsa-2026
-```
-
-<dl className="key-facts">
-  <dt>Type</dt>
-  <dd>ECDSA, NIST P-256 (<code>ecdsa-sha2-nistp256</code>)</dd>
-  <dt>Created</dt>
-  <dd>2026-11-28, no expiry</dd>
-  <dt>Fingerprint</dt>
-  <dd><code>SHA256:SCK5QiHhOYxtHDquoWcAYl64JhKndhCsJ3kf3+WIvvY</code></dd>
-  <dt>Download</dt>
-  <dd>
-    <div><a href="/keys/tpastream_sftp_ecdsa.pub"><code>tpastream_sftp_ecdsa.pub</code></a> (OpenSSH format)</div>
-    <div><a href="/keys/tpastream_sftp_ecdsa.ssh2"><code>tpastream_sftp_ecdsa.ssh2</code></a> (SSH2, RFC 4716 format)</div>
   </dd>
 </dl>
 

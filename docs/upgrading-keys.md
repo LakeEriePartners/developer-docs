@@ -24,7 +24,7 @@ Find your situation in the table, then follow that section.
 | Area | Our suggestion | Also supported |
 |---|---|---|
 | [Your key for our SFTP server](#you-use-our-sftp-server) | RSA 4096 | Ed25519, ECDSA P-384, RSA 3072 or more |
-| [Our key for your SFTP server](#we-log-in-to-your-sftp-server) | RSA 4096 | Ed25519, ECDSA NIST P-256, RSA 2048 (our original key) |
+| [Our key for your SFTP server](#we-log-in-to-your-sftp-server) | RSA 4096 | Ed25519, RSA 2048 (our original key) |
 | [Our PGP key for files you encrypt](#you-encrypt-files-for-us) | Ed25519 with Curve25519 | NIST P-384, RSA 4096 (our original key) |
 | [Our PGP signature on files we send](#you-verify-our-signature) | Ed25519 | NIST P-384, RSA 4096 (our original key) |
 | [Your key for our API](#you-call-our-api-with-an-ssh-key) | RSA 4096 | Ed25519, ECDSA |
@@ -163,13 +163,12 @@ a message such as `no matching key exchange method found` or
 ## We log in to your SFTP server {#we-log-in-to-your-sftp-server}
 
 When TPA Stream delivers or collects files on your SFTP server, we log
-in with our SSH key. We have three new keys:
+in with our SSH key. We have two new keys:
 
 | Key | When to use it | Fingerprint |
 |---|---|---|
 | [`tpastream_sftp_rsa4096.pub`](pathname:///keys/tpastream_sftp_rsa4096.pub) | Suggested | `SHA256:ZbZmvd1bBaIOO3b6+SXSU3cTpTx1ZEheimX1+WCqAks` |
 | [`tpastream_sftp_ed25519.pub`](pathname:///keys/tpastream_sftp_ed25519.pub) | If you prefer an elliptic-curve key | `SHA256:VTMgza5inttqJPLm3slSxbMpMRQUQEfsi6+Dq5peJbA` |
-| [`tpastream_sftp_ecdsa.pub`](pathname:///keys/tpastream_sftp_ecdsa.pub) | If your server cannot accept Ed25519 | `SHA256:SCK5QiHhOYxtHDquoWcAYl64JhKndhCsJ3kf3+WIvvY` |
 
 Each key is also available in SSH2 (RFC 4716) format for software that
 needs it. See [Our public keys](/public-keys#new-ssh-keys).
@@ -307,7 +306,7 @@ downtime, and you do not need to tell us.
 ## Why we offer more than one key type {#why-modern-keys}
 
 RSA, Ed25519 and ECDSA are all in wide use, and SFTP products differ in
-which of them they support. Offering all three lets each partner use
+which of them they support. Supporting all three lets each partner use
 what their own security policy and software prefer. Supporting several
 key types also means a connection never depends on a single algorithm,
 so a partner who wants to change key type can do so without changing

@@ -1,8 +1,8 @@
 ---
 title: Choosing SSH and PGP keys
 sidebar_label: Connection hardening
-description: The key types TPA Stream supports on every connection (Ed25519, ECDSA and RSA), and how to add or switch a key.
-keywords: [RSA, Ed25519, ECDSA, SSH keys, PGP keys, SFTP, key rotation]
+description: The key types TPA Stream supports on every connection (RSA, Ed25519 and ECDSA), and how to add or switch a key.
+keywords: [RSA, RSA 4096, Ed25519, ECDSA, SSH keys, PGP keys, SFTP, key rotation, post-quantum]
 ---
 
 # Choosing SSH and PGP keys
@@ -12,24 +12,25 @@ connection, and how to add or switch a key. It covers every kind of
 connection: SFTP in both directions, PGP, webhooks, and our API. Each
 section gives the exact steps and the keys you need.
 
-We support Ed25519, ECDSA and RSA keys. We recommend Ed25519 for new
-connections. RSA keys remain fully supported. If you choose to switch
+We support RSA, Ed25519 and ECDSA keys. For a new SSH login key we
+suggest RSA 4096, which every SFTP product supports. Ed25519 and ECDSA
+P-384 are also fully supported. If you choose to switch
 a key, you can move one connection at a time, nothing stops working
 while you do, and we contact you directly before anything changes for
 a connection of yours.
 
 Find your situation in the table, then follow that section.
 
-| Area | We recommend | Also supported |
+| Area | Our suggestion | Also supported |
 |---|---|---|
-| [Your key for our SFTP server](#you-use-our-sftp-server) | Ed25519 | ECDSA, RSA |
+| [Your key for our SFTP server](#you-use-our-sftp-server) | RSA 4096 | Ed25519, ECDSA P-384, RSA 3072 or more |
 | [Our key for your SFTP server](#we-log-in-to-your-sftp-server) | Ed25519 | ECDSA NIST P-256, RSA 2048 (our original key) |
 | [Our PGP key for files you encrypt](#you-encrypt-files-for-us) | Ed25519 with Curve25519 | NIST P-384, RSA 4096 (our original key) |
 | [Our PGP signature on files we send](#you-verify-our-signature) | Ed25519 | NIST P-384, RSA 4096 (our original key) |
-| [Your key for our API](#you-call-our-api-with-an-ssh-key) | Ed25519 | ECDSA, RSA |
+| [Your key for our API](#you-call-our-api-with-an-ssh-key) | RSA 4096 | Ed25519, ECDSA |
 | [Our signature on webhooks](#you-verify-our-webhook-signature) | Ed25519 (`TPAStream-Signature-Ed25519` header) | RSA (`TPAStream-Signature` header, still sent) |
-| [SFTP session encryption](#sftp-encryption-settings) | Curve25519 key exchange with AES-GCM ciphers | See the [full list](#sftp-encryption-settings), which also covers a few older options we are phasing out |
-| HTTPS | ECDSA certificates, already in place on every TPA Stream hostname | |
+| [SFTP session encryption](#sftp-encryption-settings) | Post-quantum hybrid key exchange where your client has it, otherwise Curve25519 or NIST P-384 key exchange, with AES-GCM ciphers | See the [full list](#sftp-encryption-settings), which also covers a few older options we are phasing out |
+| HTTPS | ECDSA P-384 certificates on every TPA Stream hostname | |
 
 Download links and fingerprints for every key are on
 [Our public keys](/public-keys).
@@ -37,28 +38,37 @@ Download links and fingerprints for every key are on
 ## You upload to or download from our SFTP server {#you-use-our-sftp-server}
 
 Our SFTP server is `sftp.data.tpastream.com`, port 22. It accepts
-Ed25519, ECDSA and RSA login keys. To set up or switch to a modern
-key:
+RSA, Ed25519 and ECDSA login keys. To add a new key or switch keys:
 
-1. Create an Ed25519 key on the system that connects to us:
+1. Create an RSA 4096 key on the system that connects to us:
+
+   ```bash
+   ssh-keygen -t rsa -b 4096 -f ~/.ssh/tpastream_rsa4096
+   ```
+
+   If you prefer an elliptic-curve key, Ed25519 and ECDSA P-384 are
+   also supported:
 
    ```bash
    ssh-keygen -t ed25519 -f ~/.ssh/tpastream_ed25519
    ```
 
-   If your software cannot use Ed25519, create an ECDSA key instead:
-
    ```bash
-   ssh-keygen -t ecdsa -b 256 -f ~/.ssh/tpastream_ecdsa
+   ssh-keygen -t ecdsa -b 384 -f ~/.ssh/tpastream_ecdsa
    ```
 
-   If your SFTP software creates keys itself, choose Ed25519 in its key
-   settings, or ECDSA if it does not offer Ed25519.
+   If your SFTP software creates keys itself, choose RSA with 4096 bits
+   in its key settings.
+
+   New RSA keys should be 3072 bits or more. RSA keys of 2048 bits keep
+   working. We are retiring 1024-bit RSA keys, which are below the
+   current recommended minimum, and we contact each partner that has
+   one before anything changes.
 
 2. Send the **public** key to support@tpastream.com, with the login
    name you use on our server. The public key is the `.pub` file, one
-   line that starts with `ssh-ed25519` or `ecdsa-sha2-nistp256`. Never
-   send the private key.
+   line that starts with `ssh-rsa`, `ssh-ed25519` or
+   `ecdsa-sha2-nistp384`. Never send the private key.
 3. We add the new key beside your current key and tell you when it is
    in place. Your current key keeps working.
 4. Switch your software to the new key and connect.
@@ -111,7 +121,7 @@ partner in advance.
 With the OpenSSH command-line client, connect with verbose output:
 
 ```bash
-sftp -v -i ~/.ssh/tpastream_ed25519 your-login@sftp.data.tpastream.com
+sftp -v -i ~/.ssh/tpastream_rsa4096 your-login@sftp.data.tpastream.com
 ```
 
 Look for the lines that name what your client and our server agreed
@@ -128,7 +138,7 @@ Check each value against the tables above. To check that a connection
 works with only the options we keep, limit the client to them:
 
 ```bash
-sftp -v -i ~/.ssh/tpastream_ed25519 \
+sftp -v -i ~/.ssh/tpastream_rsa4096 \
   -o KexAlgorithms=curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha256 \
   -o Ciphers=aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr \
   -o MACs=hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com \
@@ -263,8 +273,8 @@ signature with our public key.
 
 ## You call our API with an SSH key {#you-call-our-api-with-an-ssh-key}
 
-Our API accepts Ed25519, ECDSA and RSA keys for signed requests, and
-we recommend Ed25519. To create a key, or to switch from an RSA key,
+Our API accepts RSA, Ed25519 and ECDSA keys for signed requests. For a
+new key we suggest RSA 4096. To create a key, or to switch from an RSA key,
 see
 [Generating an SSH Key](/api/ssh-keys#replacing-an-rsa-key).
 
@@ -272,8 +282,8 @@ see
 
 Every webhook we send carries two signatures, in two headers:
 
-- `TPAStream-Signature-Ed25519` is signed with our Ed25519 key. We
-  recommend it for new integrations.
+- `TPAStream-Signature-Ed25519` is signed with our Ed25519 key. It
+  is available for new integrations.
 - `TPAStream-Signature` is signed with our RSA key. It remains valid
   and continues to be sent, exactly as before.
 
@@ -292,13 +302,22 @@ downtime, and you do not need to tell us.
 
 ## Why we offer more than one key type {#why-modern-keys}
 
-Ed25519 and ECDSA are elliptic-curve keys. They have been the default
-for new keys in OpenSSH and
-GnuPG for several years. They are much smaller than RSA keys of
-comparable strength, so keys and signatures are shorter and signing is
-faster. Offering them alongside RSA lets each partner use what their
-own security policy prefers. Supporting several key types also means
-a connection never depends on a single algorithm.
+RSA, Ed25519 and ECDSA are all in wide use, and SFTP products differ in
+which of them they support. Offering all three lets each partner use
+what their own security policy and software prefer. Supporting several
+key types also means a connection never depends on a single algorithm,
+so a partner who wants to change key type can do so without changing
+anything else.
+
+## Post-quantum cryptography {#post-quantum}
+
+The updated SFTP encryption settings add post-quantum hybrid key
+exchange, listed under [Encryption settings](#sftp-encryption-settings).
+A hybrid combines a newer method with an established one, and the
+session stays protected as long as either holds. Login keys, host keys
+and certificates use established algorithms, as they do across the
+industry today. We will add post-quantum key types here as they become
+standard in SFTP and TLS software.
 
 ## Timing {#timing}
 

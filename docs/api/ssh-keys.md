@@ -13,7 +13,13 @@ key on your SFTP server, see [Our public keys](/public-keys).
 To generate an SSH keypair:
 
 1. Open your Terminal (Linux / macOS) or Git Bash (Windows).
-2. Create an Ed25519 key. We recommend it for every new key:
+2. Create an RSA 4096 key. We suggest it for a new key:
+
+   ```bash
+   ssh-keygen -t rsa -b 4096
+   ```
+
+   If you prefer an elliptic-curve key, Ed25519 is also supported:
 
    ```bash
    ssh-keygen -t ed25519
@@ -25,8 +31,11 @@ To generate an SSH keypair:
    ssh-keygen -t ecdsa -b 256
    ```
 
-   This creates a new SSH keypair. We also accept ECDSA keys on the
-   NIST P-384 and P-521 curves (`-b 384` or `-b 521`).
+   Each command creates a new SSH keypair. We also accept ECDSA keys on
+   the NIST P-384 and P-521 curves (`-b 384` or `-b 521`). Later steps
+   on this page and in [Authentication](/api/authentication) work the
+   same for every key type; use the file names of the key you created,
+   such as `~/.ssh/id_rsa` for RSA or `~/.ssh/id_ed25519` for Ed25519.
 
    a. When prompted to "Enter a file in which to save the key," press
       Enter to accept the default location:
@@ -62,7 +71,7 @@ itself.
 To print the fingerprint of a key you hold, run:
 
 ```bash
-ssh-keygen -lf ~/.ssh/id_ed25519.pub
+ssh-keygen -lf ~/.ssh/id_rsa.pub
 ```
 
 Use the path to your own `.pub` file. If the `SHA256:` value printed
@@ -73,10 +82,10 @@ your requests will fail with `401 — JWT could not be verified`.
 ## Switching from an RSA key {#replacing-an-rsa-key}
 
 RSA keys you registered earlier keep working. If you would like to
-switch to an Ed25519 key, add the new key first and remove the old one
-last, so your requests never stop:
+switch to a new key, such as an RSA 4096 or Ed25519 key, add the new
+key first and remove the old one last, so your requests never stop:
 
-1. Create an Ed25519 key as described at the top of this page.
+1. Create a new key as described at the top of this page.
 2. Upload its public half on the
    [API access](https://app.tpastream.com/d/account/access) page with
    **New SSH key**, beside your RSA key. For a service account, an

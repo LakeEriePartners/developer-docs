@@ -29,7 +29,7 @@ some other party. You do not need both.
 
 | Header | Algorithm | Key |
 |---|---|---|
-| `TPAStream-Signature-Ed25519` (recommended for new integrations) | `EdDSA` (Ed25519) | [Our Ed25519 SSH key](/public-keys#new-ssh-keys) |
+| `TPAStream-Signature-Ed25519` (available for new integrations) | `EdDSA` (Ed25519) | [Our Ed25519 SSH key](/public-keys#new-ssh-keys) |
 | `TPAStream-Signature` (continues to be sent) | `RS256` | [Our RSA SSH key](/public-keys#rsa-keys) |
 
 Both tokens carry the same claims: `iat` (the time we issued the

@@ -24,7 +24,7 @@ Find your situation in the table, then follow that section.
 | Area | Our suggestion | Also supported |
 |---|---|---|
 | [Your key for our SFTP server](#you-use-our-sftp-server) | RSA 4096 | Ed25519, ECDSA P-384, RSA 3072 or more |
-| [Our key for your SFTP server](#we-log-in-to-your-sftp-server) | Ed25519 | ECDSA NIST P-256, RSA 2048 (our original key) |
+| [Our key for your SFTP server](#we-log-in-to-your-sftp-server) | RSA 4096 | Ed25519, ECDSA NIST P-256, RSA 2048 (our original key) |
 | [Our PGP key for files you encrypt](#you-encrypt-files-for-us) | Ed25519 with Curve25519 | NIST P-384, RSA 4096 (our original key) |
 | [Our PGP signature on files we send](#you-verify-our-signature) | Ed25519 | NIST P-384, RSA 4096 (our original key) |
 | [Your key for our API](#you-call-our-api-with-an-ssh-key) | RSA 4096 | Ed25519, ECDSA |
@@ -163,11 +163,12 @@ a message such as `no matching key exchange method found` or
 ## We log in to your SFTP server {#we-log-in-to-your-sftp-server}
 
 When TPA Stream delivers or collects files on your SFTP server, we log
-in with our SSH key. We have two new keys:
+in with our SSH key. We have three new keys:
 
 | Key | When to use it | Fingerprint |
 |---|---|---|
-| [`tpastream_sftp_ed25519.pub`](pathname:///keys/tpastream_sftp_ed25519.pub) | Recommended | `SHA256:VTMgza5inttqJPLm3slSxbMpMRQUQEfsi6+Dq5peJbA` |
+| [`tpastream_sftp_rsa4096.pub`](pathname:///keys/tpastream_sftp_rsa4096.pub) | Suggested | `SHA256:ZbZmvd1bBaIOO3b6+SXSU3cTpTx1ZEheimX1+WCqAks` |
+| [`tpastream_sftp_ed25519.pub`](pathname:///keys/tpastream_sftp_ed25519.pub) | If you prefer an elliptic-curve key | `SHA256:VTMgza5inttqJPLm3slSxbMpMRQUQEfsi6+Dq5peJbA` |
 | [`tpastream_sftp_ecdsa.pub`](pathname:///keys/tpastream_sftp_ecdsa.pub) | If your server cannot accept Ed25519 | `SHA256:SCK5QiHhOYxtHDquoWcAYl64JhKndhCsJ3kf3+WIvvY` |
 
 Each key is also available in SSH2 (RFC 4716) format for software that
@@ -176,7 +177,7 @@ needs it. See [Our public keys](/public-keys#new-ssh-keys).
 1. Download the key you chose and check its fingerprint:
 
    ```bash
-   ssh-keygen -lf tpastream_sftp_ed25519.pub
+   ssh-keygen -lf tpastream_sftp_rsa4096.pub
    ```
 
 2. Add it to the account we log in to. If our RSA key is already
@@ -184,7 +185,7 @@ needs it. See [Our public keys](/public-keys#new-ssh-keys).
    key in place for now.
 
    ```bash
-   cat tpastream_sftp_ed25519.pub >> ~/.ssh/authorized_keys
+   cat tpastream_sftp_rsa4096.pub >> ~/.ssh/authorized_keys
    ```
 
    If your SFTP product manages keys in its own settings, add the new
@@ -197,8 +198,11 @@ needs it. See [Our public keys](/public-keys#new-ssh-keys).
    switch them one at a time.
 5. After we confirm, you can remove our RSA key. In `authorized_keys` it is
    the line that starts with `ssh-rsa` and has the fingerprint
-   `SHA256:JyPGk56B85dTIHl3kwqDCjYEF8f3XJcafmJwWIR72wU`. To print the
-   fingerprint of every line in the file:
+   `SHA256:JyPGk56B85dTIHl3kwqDCjYEF8f3XJcafmJwWIR72wU`. Our new RSA
+   4096 key also starts with `ssh-rsa`, so go by the fingerprint: the
+   new key has the fingerprint
+   `SHA256:ZbZmvd1bBaIOO3b6+SXSU3cTpTx1ZEheimX1+WCqAks` and stays. To
+   print the fingerprint of every line in the file:
 
    ```bash
    ssh-keygen -lf ~/.ssh/authorized_keys

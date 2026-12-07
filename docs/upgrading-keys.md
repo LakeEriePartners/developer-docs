@@ -25,11 +25,11 @@ Find your situation in the table, then follow that section.
 |---|---|---|
 | [Your key for our SFTP server](#you-use-our-sftp-server) | RSA 4096 | Ed25519, ECDSA P-384, RSA 3072 or more |
 | [Our key for your SFTP server](#we-log-in-to-your-sftp-server) | RSA 4096 | Ed25519, RSA 2048 (our original key) |
-| [Our PGP key for files you encrypt](#you-encrypt-files-for-us) | Ed25519 with Curve25519 | NIST P-384, RSA 4096 (our original key) |
-| [Our PGP signature on files we send](#you-verify-our-signature) | Ed25519 | NIST P-384, RSA 4096 (our original key) |
+| [Our PGP key for files you encrypt](#you-encrypt-files-for-us) | RSA 4096 (our original key) | NIST P-384, Ed25519 with Curve25519 |
+| [Our PGP signature on files we send](#you-verify-our-signature) | RSA 4096 (our original key) | NIST P-384, Ed25519 |
 | [Your key for our API](#you-call-our-api-with-an-ssh-key) | RSA 4096 | Ed25519, ECDSA |
-| [Our signature on webhooks](#you-verify-our-webhook-signature) | Ed25519 (`TPAStream-Signature-Ed25519` header) | RSA (`TPAStream-Signature` header, still sent) |
-| [SFTP session encryption](#sftp-encryption-settings) | Curve25519 or NIST P-384 key exchange with AES-GCM ciphers | See the [full list](#sftp-encryption-settings), which also covers a few older options we are phasing out |
+| [Our signature on webhooks](#you-verify-our-webhook-signature) | RSA (`TPAStream-Signature` header) | Ed25519 (`TPAStream-Signature-Ed25519` header, sent on every webhook) |
+| [SFTP session encryption](#sftp-encryption-settings) | NIST P-384 or Curve25519 key exchange with AES-GCM ciphers | See the [full list](#sftp-encryption-settings), which also covers a few older options we are phasing out |
 | HTTPS | ECDSA P-384 certificates on our customer-facing hostnames | |
 
 Download links and fingerprints for every key are on
@@ -214,39 +214,38 @@ change when the key changes.
 
 ## You encrypt files for us with PGP {#you-encrypt-files-for-us}
 
-We have two new PGP keys:
+Our original RSA 4096 PGP key remains fully supported, and you do not
+need to switch. If you prefer an elliptic-curve key, we have two:
 
 | Key | When to use it | Primary key fingerprint |
 |---|---|---|
-| [`tpastream_pgp_2026.asc`](pathname:///keys/tpastream_pgp_2026.asc) | Recommended | `326C 7033 372C 2CCB BAE7 E491 8602 BF73 BC4C ACC1` |
-| [`tpastream_pgp_2026_nistp384.asc`](pathname:///keys/tpastream_pgp_2026_nistp384.asc) | If your software cannot use Curve25519 | `2297 9DAE 29EA A218 B43E CE4A 3146 3809 5309 6D4E` |
+| [`tpastream_pgp_2026_nistp384.asc`](pathname:///keys/tpastream_pgp_2026_nistp384.asc) | NIST P-384. Older and commercial OpenPGP products support it widely. | `2297 9DAE 29EA A218 B43E CE4A 3146 3809 5309 6D4E` |
+| [`tpastream_pgp_2026.asc`](pathname:///keys/tpastream_pgp_2026.asc) | Ed25519 with Curve25519, if your software prefers it | `326C 7033 372C 2CCB BAE7 E491 8602 BF73 BC4C ACC1` |
 
 Both are OpenPGP version 4 keys with AES and SHA-2 preferences, and
-they work with current versions of GnuPG. If your software cannot read
-the recommended key, use the NIST P-384 key, which older and commercial
-OpenPGP products support more widely.
+they work with current versions of GnuPG.
 
 1. Import the key you chose:
 
    ```bash
-   gpg --import tpastream_pgp_2026.asc
+   gpg --import tpastream_pgp_2026_nistp384.asc
    ```
 
 2. Check its fingerprints against [Our public keys](/public-keys#new-pgp-keys):
 
    ```bash
-   gpg --show-keys --with-fingerprint --with-subkey-fingerprint tpastream_pgp_2026.asc
+   gpg --show-keys --with-fingerprint --with-subkey-fingerprint tpastream_pgp_2026_nistp384.asc
    ```
 
 3. Encrypt to the new key by its fingerprint:
 
    ```bash
-   gpg --encrypt --recipient 326C7033372C2CCBBAE7E4918602BF73BC4CACC1 \
+   gpg --encrypt --recipient 22979DAE29EAA218B43ECE4A3146380953096D4E \
      --output members.csv.gpg members.csv
    ```
 
-   For the NIST P-384 key, use
-   `22979DAE29EAA218B43ECE4A3146380953096D4E`.
+   For the Ed25519 key, use
+   `326C7033372C2CCBBAE7E4918602BF73BC4CACC1`.
 
 Use the fingerprint, not the email address. Our keys share
 the address `dev@tpastream.com`, so `--recipient dev@tpastream.com` can

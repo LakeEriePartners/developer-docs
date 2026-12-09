@@ -50,6 +50,7 @@ const sidebars: SidebarsConfig = {
         "api/claim-types",
         "api/insurance-cards",
         "api/benefit-progress",
+        "api/coverage",
       ],
     },
   ],

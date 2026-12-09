@@ -49,6 +49,7 @@ const sidebars: SidebarsConfig = {
         "api/date-ranges",
         "api/claim-types",
         "api/insurance-cards",
+        "api/benefit-progress",
       ],
     },
   ],

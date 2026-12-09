@@ -119,8 +119,9 @@ POST with `Content-Type: application/json`:
 | `premium_statement_id` | The uploaded or saved document behind the premium; `null` for a Medicare.gov crawl. |
 | `modified` | When the stored record last changed. If two POSTs for one `premium_id` arrive out of order, keep the one with the later `modified`. |
 
-Like every TPA Stream webhook, the request is signed via the
-`TPAStream-Signature` header and retried on failure per
+Like every TPA Stream webhook, the request is signed (see
+[Webhook signature verification](/connect/webhook-security#webhook-signature-verification))
+and retried on failure per
 [Webhook Security](/connect/webhook-security#response-codes-and-retries).
 
 ## What is not sent

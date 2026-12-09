@@ -46,8 +46,9 @@ POST with `Content-Type: application/json`. See
 [Webhook Examples](/connect/webhook-examples#login-problem-webhook)
 for the full payload shape.
 
-Like every TPA Stream webhook, the request is signed via the
-`TPAStream-Signature` header and retried on failure per
+Like every TPA Stream webhook, the request is signed (see
+[Webhook signature verification](/connect/webhook-security#webhook-signature-verification))
+and retried on failure per
 [Webhook Security](/connect/webhook-security#response-codes-and-retries).
 
 ## Missed a webhook?

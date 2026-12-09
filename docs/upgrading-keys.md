@@ -28,7 +28,7 @@ Find your situation in the table, then follow that section.
 | [Our PGP key for files you encrypt](#you-encrypt-files-for-us) | RSA 4096 (our original key) | NIST P-384, Ed25519 with Curve25519 |
 | [Our PGP signature on files we send](#you-verify-our-signature) | RSA 4096 (our original key) | NIST P-384, Ed25519 |
 | [Your key for our API](#you-call-our-api-with-an-ssh-key) | RSA 4096 | Ed25519, ECDSA |
-| [Our signature on webhooks](#you-verify-our-webhook-signature) | RSA (`TPAStream-Signature` header) | Ed25519 (`TPAStream-Signature-Ed25519` header, sent on every webhook) |
+| [Our signature on webhooks](#you-verify-our-webhook-signature) | RSA 4096 (`TPAStream-Signature-RSA4096` header) | Ed25519 (`TPAStream-Signature-Ed25519` header), original RSA key (`TPAStream-Signature` header). All three are sent on every webhook. |
 | [SFTP session encryption](#sftp-encryption-settings) | NIST P-384 or Curve25519 key exchange with AES-GCM ciphers | See the [full list](#sftp-encryption-settings), which also covers a few older options we are phasing out |
 | HTTPS | ECDSA P-384 certificates on our customer-facing hostnames | |
 
@@ -282,15 +282,25 @@ see
 
 ## You verify our webhook signature {#you-verify-our-webhook-signature}
 
-Every webhook we send carries two signatures, in two headers:
+Every webhook we send carries three signatures, in three headers:
 
-- `TPAStream-Signature-Ed25519` is signed with our Ed25519 key. It
-  is available for new integrations.
-- `TPAStream-Signature` is signed with our RSA key. It remains valid
-  and continues to be sent, exactly as before.
+- `TPAStream-Signature-RSA4096` is signed with our RSA 4096 key. It is
+  our suggestion.
+- `TPAStream-Signature-Ed25519` is signed with our Ed25519 key.
+- `TPAStream-Signature` is signed with our original RSA key. It remains
+  valid and continues to be sent, exactly as before.
 
-Both headers are sent on every webhook, so you can verify either one.
-To use the Ed25519 signature:
+All three headers are sent on every webhook, so you can verify any one
+of them. To use the RSA 4096 signature:
+
+1. Download `tpastream_sftp_rsa4096.pub` from
+   [Our public keys](/public-keys#new-ssh-keys) and check its
+   fingerprint.
+2. Verify the JWT in the `TPAStream-Signature-RSA4096` header with that
+   key, using the `RS256` algorithm. A Python example is on
+   [Webhook Security](/connect/webhook-security).
+
+To use the Ed25519 signature instead:
 
 1. Download `tpastream_sftp_ed25519.pub` from
    [Our public keys](/public-keys#new-ssh-keys) and check its

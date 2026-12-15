@@ -48,7 +48,9 @@ are added.
       "name": "medical_front.jpg",
       "mime_type": "image/jpeg",
       "createddate": "2026-11-23T12:00:00Z",
-      "url": "https://app.tpastream.com/.../policy_holder/123/tpafile/456.jpg"
+      "url": "https://app.tpastream.com/.../policy_holder/123/tpafile/456.jpg",
+      "subscriber_number": "XYZ000000001",
+      "group_number": "GROUP-0001"
     }
   ]
 }
@@ -62,6 +64,34 @@ are added.
 | `mime_type` | The image type, for example `image/jpeg`. |
 | `createddate` | When we saved the card. |
 | `url` | The download link for the image. |
+| `subscriber_number` | The member ID printed on the card. `null` when unknown (see below). |
+| `group_number` | The group number printed on the card. `null` when unknown (see below). |
+
+## Member ID and group number
+
+`subscriber_number` and `group_number` are filled only when the carrier's
+own site gives them to us as text next to the card. We never read them off
+the card image. Both sides of one card carry the same values. The names
+match the same fields on [Coverage Records](./coverage.md).
+
+Carriers that fill both today:
+
+- Blue Cross Blue Shield of Illinois
+- Blue Cross Blue Shield of Montana
+- Blue Cross Blue Shield of New Mexico
+- Blue Cross Blue Shield of Oklahoma
+- Blue Cross Blue Shield of Texas
+
+Premera Blue Cross fills `subscriber_number` only. Its site gives no group
+number as text, so `group_number` is `null`.
+
+For every other carrier both fields are `null`. The values are on the card
+image itself. Cards saved before December 2026 also have `null` until the
+member's next sync with the carrier.
+
+The TPA Stream test carriers return a sample card on every sync, with the
+sample member ID `TEST000000001` and group number `TEST-GRP-0001`. Use them
+to test both fields without a real member.
 
 The response is not paginated. A policy holder with no collected card
 returns an empty list: `{"data": []}`.

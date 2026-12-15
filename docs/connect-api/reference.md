@@ -31,7 +31,7 @@ All successful responses are wrapped in a `data` envelope:
 | `GET` | `/validate-credentials/{ph_id}/{task_id}` | Validation state |
 | `PUT` | `/validate-credentials/{ph_id}/{task_id}` | Supply an MFA method or code |
 | `GET` | `/fix-credentials` | All of the member's connections |
-| `GET` `POST` | `/interop` | Patient Access API (OAuth carriers) |
+| `GET` `POST` | `/interop` | Start and poll a Patient Access API (OAuth carrier) connection |
 
 ---
 
@@ -63,12 +63,18 @@ duplicating.
 
 ---
 
-## GET /payer/\{employer_id\}/\{payer_id\}
+## GET /payer/\{employer_id\}/\{payer_id\} {#get-payer}
 
 Carrier detail, including the schema for its credential form.
 
-**Query** — `email` (required), `referer` (optional, free-form
-attribution string).
+**Query** — `email` (required), `referer` (optional). `referer` is
+used only by [Patient Access API](#patient-access-api) carriers: it is
+the absolute URL of the page the member's browser returns to after they
+sign in at the carrier. See [The return page](#interop-return-page).
+
+**Headers** — for a Patient Access API carrier, send the
+`X-Connect-State-Id` you also send to [`/interop`](#patient-access-api).
+The sign-in URL in the response is tied to that state id.
 
 **Response**
 
@@ -79,6 +85,7 @@ attribution string).
 | `onboard_ui_schema` | Presentation hints for those fields. |
 | `has_security_questions` | Whether the carrier may ask security questions. |
 | `supports_interoperability_apis` | `true` means OAuth redirect, not credentials. See [Patient Access API](#patient-access-api). |
+| `interoperability_authorization_url` | Present only when `supports_interoperability_apis` is `true`. The carrier sign-in page to send the member's browser to. |
 | `register_url` | Where a member with no carrier account should sign up. |
 | `website_home_url_netloc` | The carrier's portal host, for display. |
 | `redirect_vendor_name` | Set when the carrier authenticates through a third party. |
@@ -251,37 +258,94 @@ status fields.
 
 Carriers with `supports_interoperability_apis: true` authenticate through
 their own OAuth flow instead of accepting credentials. The member signs
-in on the carrier's website and is redirected back to your application.
+in on the carrier's website, and the carrier hands the result to
+TPA Stream. Your server learns the outcome by polling `GET /interop`.
 
 **This step requires a browser.** There is no server-to-server
 equivalent, because the member authenticates directly with the carrier.
 
-Both endpoints require the `X-Connect-State-Id` header — an opaque string you
-generate per member session and reuse across the flow.
+Every call in this flow sends the same `X-Connect-State-Id` header: an
+opaque string you generate per member session and reuse across the
+flow. `/interop` returns `400` without it.
 
-### POST /interop
+### The flow {#interop-flow}
+
+1. **Start the flow.** Call [`POST /interop`](#post-interop).
+2. **Get the sign-in URL.** Call
+   [`GET /payer/{employer_id}/{payer_id}`](#get-payer) with the same
+   `X-Connect-State-Id`, and with `referer` if you want the member
+   returned to your own page. Read `interoperability_authorization_url`
+   from the response.
+3. **Send the member's browser to that URL.** Open it in a new window,
+   or navigate the current tab to it. The member signs in at the carrier
+   and approves access.
+4. **Poll [`GET /interop`](#get-interop)** until `status` is `SUCCESS`
+   or `FAILURE`. On `SUCCESS`, `ph_id` is the new connection: treat it
+   like any other `policy_holder_id`. On `FAILURE`, `error` may hold a
+   message that is safe to show the member.
+
+Fetch a fresh `interoperability_authorization_url` for each attempt
+rather than storing one. If a carrier reports
+`supports_interoperability_apis: true` but the URL is missing, its setup
+is incomplete on our side; contact support rather than retrying.
+
+### POST /interop {#post-interop}
 
 **Body** — `user_email` (required).
 
-Begins the flow and returns the carrier authorization URL to send the
-member to.
+Marks the flow as started for this state id. It does not return a
+sign-in URL; that comes from
+[`GET /payer/{employer_id}/{payer_id}`](#get-payer).
 
-### GET /interop
+**Response**
+
+| Field | Notes |
+|---|---|
+| `status` | `IN_PROGRESS`. |
+| `redis_key` | Internal. Ignore it. |
+
+### GET /interop {#get-interop}
 
 **Query** — `email` (required).
 
-Reports where the flow stands. Returns `status`, plus `ph_id` once a
-connection exists, or `error` if it failed.
+Reports where the flow stands.
 
-### The redirect back
+**Response**
 
-The carrier returns the member to your application with query
-parameters, notably `accessToken`. Strip these from the URL once read —
-leaving them in browser history is unnecessary exposure.
+| Field | Notes |
+|---|---|
+| `status` | `IN_PROGRESS`, `SUCCESS` or `FAILURE`. `null` when no flow is known for this state id. |
+| `ph_id` | On `SUCCESS`: the new connection's `policy_holder_id`. Otherwise `null`. |
+| `error` | On `FAILURE`: a member-safe explanation, when the carrier gave one. Otherwise `null`. |
+| `redis_key` | Internal. Ignore it. |
 
-Poll `GET /interop` after the redirect until `status` reports the
-connection is established, then treat `ph_id` like any other
-`policy_holder_id`.
+A started flow stays `IN_PROGRESS` for up to two hours while the member
+signs in. Once the sign-in finishes, `SUCCESS` or `FAILURE` stays
+readable for ten minutes. Poll every few seconds while the member is
+signing in, and stop after a time limit of your choosing.
+
+### The return page {#interop-return-page}
+
+After the member signs in, the browser ends on one of two pages:
+
+- **With no `referer`**, a TPA Stream page that shows the outcome. This
+  suits a sign-in opened in a new window, which the member then closes.
+- **With a `referer`**, your page. A successful sign-in appends
+  `interop_connected=true` and `interop_payer_name=<carrier name>` to
+  the URL. A failed one appends `interop_error=true`, plus
+  `interop_error_message` when the carrier gave a reason.
+
+The return URL never carries a token or credential. Its parameters are
+a convenience for your page, for example to confirm the connection by
+carrier name straight away. `GET /interop` is the authoritative result
+in both cases.
+
+If your key's
+[embed origin allowlist](/connect/origin-policy#per-key-allowlist-optional)
+is in `enforce` mode, the `referer` must be an absolute URL whose origin
+is on that list. A `referer` that is not on the list is ignored, and the
+member ends on the TPA Stream page instead. Polling reports the result
+either way.
 
 ---
 

@@ -77,10 +77,12 @@ it means the interaction cannot be fully batched or deferred.
 ### 2. Patient Access API carriers require a browser redirect
 
 Some carriers authenticate through their own OAuth flow rather than by
-accepting credentials. The member is sent to the carrier's website, signs
-in there, and is redirected back to your application with an access
-token in the query string. That redirect has to happen in a browser; there
-is no server-to-server equivalent.
+accepting credentials. The member's browser is sent to the carrier's
+website, the member signs in there, and the browser then returns to a
+page you choose or to a TPA Stream confirmation page. No token comes
+back in the URL: your server learns the result by polling us. The
+sign-in has to happen in a browser; there is no server-to-server
+equivalent.
 
 If you support these carriers you will need a small front-end step for
 them. See [Endpoint reference → Patient Access

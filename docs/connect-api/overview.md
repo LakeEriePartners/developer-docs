@@ -79,10 +79,9 @@ it means the interaction cannot be fully batched or deferred.
 Some carriers authenticate through their own OAuth flow rather than by
 accepting credentials. The member's browser is sent to the carrier's
 website, the member signs in there, and the browser then returns to a
-page you choose or to a TPA Stream confirmation page. No token comes
-back in the URL: your server learns the result by polling us. The
-sign-in has to happen in a browser; there is no server-to-server
-equivalent.
+page you choose. No token comes back in the URL; the new connection
+reaches your server through a webhook or the events feed. The sign-in
+has to happen in a browser; there is no server-to-server equivalent.
 
 If you support these carriers you will need a small front-end step for
 them. See [Endpoint reference → Patient Access

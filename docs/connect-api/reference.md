@@ -31,7 +31,7 @@ All successful responses are wrapped in a `data` envelope:
 | `GET` | `/validate-credentials/{ph_id}/{task_id}` | Validation state |
 | `PUT` | `/validate-credentials/{ph_id}/{task_id}` | Supply an MFA method or code |
 | `GET` | `/fix-credentials` | All of the member's connections |
-| `GET` `POST` | `/interop` | Start and poll a Patient Access API (OAuth carrier) connection |
+| `POST` | `/interop` | Start a Patient Access API (OAuth carrier) connection |
 
 ---
 
@@ -259,7 +259,7 @@ status fields.
 Carriers with `supports_interoperability_apis: true` authenticate through
 their own OAuth flow instead of accepting credentials. The member signs
 in on the carrier's website, and the carrier hands the result to
-TPA Stream. Your server learns the outcome by polling `GET /interop`.
+TPA Stream. The member's browser then returns to a page you choose.
 
 **This step requires a browser.** There is no server-to-server
 equivalent, because the member authenticates directly with the carrier.
@@ -273,16 +273,15 @@ flow. `/interop` returns `400` without it.
 1. **Start the flow.** Call [`POST /interop`](#post-interop).
 2. **Get the sign-in URL.** Call
    [`GET /payer/{employer_id}/{payer_id}`](#get-payer) with the same
-   `X-Connect-State-Id`, and with `referer` if you want the member
-   returned to your own page. Read `interoperability_authorization_url`
-   from the response.
-3. **Send the member's browser to that URL.** Open it in a new window,
-   or navigate the current tab to it. The member signs in at the carrier
-   and approves access.
-4. **Poll [`GET /interop`](#get-interop)** until `status` is `SUCCESS`
-   or `FAILURE`. On `SUCCESS`, `ph_id` is the new connection: treat it
-   like any other `policy_holder_id`. On `FAILURE`, `error` may hold a
-   message that is safe to show the member.
+   `X-Connect-State-Id`, and with `referer` set to your own return page.
+   Read `interoperability_authorization_url` from the response.
+3. **Send the member's browser to that URL.** The member signs in at
+   the carrier and approves access.
+4. **The member returns to your `referer` page.** See
+   [The return page](#interop-return-page).
+5. **Receive the connection.** The new connection's policy holder id
+   reaches you from TPA Stream, not from the browser. See
+   [Getting the policy holder id](#interop-policy-holder).
 
 Fetch a fresh `interoperability_authorization_url` for each attempt
 rather than storing one. If a carrier reports
@@ -297,55 +296,50 @@ Marks the flow as started for this state id. It does not return a
 sign-in URL; that comes from
 [`GET /payer/{employer_id}/{payer_id}`](#get-payer).
 
-**Response**
+**Response** — `status` (`IN_PROGRESS`) and `redis_key` (internal;
+ignore it).
 
-| Field | Notes |
-|---|---|
-| `status` | `IN_PROGRESS`. |
-| `redis_key` | Internal. Ignore it. |
-
-### GET /interop {#get-interop}
-
-**Query** — `email` (required).
-
-Reports where the flow stands.
-
-**Response**
-
-| Field | Notes |
-|---|---|
-| `status` | `IN_PROGRESS`, `SUCCESS` or `FAILURE`. `null` when no flow is known for this state id. |
-| `ph_id` | On `SUCCESS`: the new connection's `policy_holder_id`. Otherwise `null`. |
-| `error` | On `FAILURE`: a member-safe explanation, when the carrier gave one. Otherwise `null`. |
-| `redis_key` | Internal. Ignore it. |
-
-A started flow stays `IN_PROGRESS` for up to two hours while the member
-signs in. Once the sign-in finishes, `SUCCESS` or `FAILURE` stays
-readable for ten minutes. Poll every few seconds while the member is
-signing in, and stop after a time limit of your choosing.
+`GET /interop` also exists. It reports the status that the JavaScript
+SDK's sign-in window reads, and server-side clients should not call it.
 
 ### The return page {#interop-return-page}
 
-After the member signs in, the browser ends on one of two pages:
+After the member signs in, the browser goes to your `referer` with
+parameters added to it:
 
-- **With no `referer`**, a TPA Stream page that shows the outcome. This
-  suits a sign-in opened in a new window, which the member then closes.
-- **With a `referer`**, your page. A successful sign-in appends
-  `interop_connected=true` and `interop_payer_name=<carrier name>` to
-  the URL. A failed one appends `interop_error=true`, plus
-  `interop_error_message` when the carrier gave a reason.
+- A successful sign-in adds `interop_connected=true` and
+  `interop_payer_name` (the carrier's name).
+- A failed sign-in adds `interop_error=true`, plus
+  `interop_error_message` when the carrier gave a reason that is safe
+  to show the member.
 
-The return URL never carries a token or credential. Its parameters are
-a convenience for your page, for example to confirm the connection by
-carrier name straight away. `GET /interop` is the authoritative result
-in both cases.
+The rest of your `referer` is kept as you sent it. To know which member
+has just returned, put your own session id in it, for example in the
+path: `https://app.example.com/carrier-return/8f2c41`. Do not put it
+after a `#`, because the parameters are added to the end of the URL.
 
-If your key's
+The return URL never carries a token or credential.
+
+`referer` must be an absolute URL. If your key's
 [embed origin allowlist](/connect/origin-policy#per-key-allowlist-optional)
-is in `enforce` mode, the `referer` must be an absolute URL whose origin
-is on that list. A `referer` that is not on the list is ignored, and the
-member ends on the TPA Stream page instead. Polling reports the result
-either way.
+is in `enforce` mode, its origin must be on that list. A `referer` that
+is missing, or not on the list, sends the member to a TPA Stream page
+that shows the outcome instead of to your page.
+
+### Getting the policy holder id {#interop-policy-holder}
+
+The connection is a policy holder like any other. Its id reaches you
+the same way as for a credential connection, once its first crawl
+completes:
+
+- The [First Crawl Completion Webhook](/connect/webhooks-crawl) carries
+  `policy_holder.id`, `success` and `members[].id`. See the
+  [payload example](/connect/webhook-examples#crawl-webhook).
+- The [Events Feed](/connect/events-feed) carries the same moment as a
+  `crawl_completion` event with `policy_holder_id`.
+
+Both depend on a first crawl completion webhook URL being configured
+for your account.
 
 ---
 

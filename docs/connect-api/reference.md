@@ -32,6 +32,7 @@ All successful responses are wrapped in a `data` envelope:
 | `PUT` | `/validate-credentials/{ph_id}/{task_id}` | Supply an MFA method or code |
 | `GET` | `/fix-credentials` | All of the member's connections |
 | `POST` | `/interop` | Start a Patient Access API (OAuth carrier) connection |
+| `GET` | `/interop` | Read the Patient Access API result: status and policy holder id |
 
 ---
 
@@ -279,8 +280,9 @@ flow. `/interop` returns `400` without it.
    the carrier and approves access.
 4. **The member returns to your `referer` page.** See
    [The return page](#interop-return-page).
-5. **Receive the connection.** The new connection's policy holder id
-   reaches you from TPA Stream, not from the browser. See
+5. **Get the result.** From your server, call
+   [`GET /interop`](#get-interop) with the same `X-Connect-State-Id`.
+   It returns the status and the policy holder id. See
    [Getting the policy holder id](#interop-policy-holder).
 
 Fetch a fresh `interoperability_authorization_url` for each attempt
@@ -299,8 +301,41 @@ sign-in URL; that comes from
 **Response** — `status` (`IN_PROGRESS`) and `redis_key` (internal;
 ignore it).
 
-`GET /interop` also exists. It reports the status that the JavaScript
-SDK's sign-in window reads, and server-side clients should not call it.
+[`GET /interop`](#get-interop) reports the result once the member
+returns.
+
+### GET /interop {#get-interop}
+
+Reports where the flow stands for one state id. Send the same
+`X-Connect-State-Id` you used on `POST /interop`. It takes no body and
+no query parameters.
+
+**Response** — a `data` object with `status`, `ph_id` and `error`
+(`redis_key` is internal; ignore it). The values are strings or `null`.
+
+| Moment | `status` | `ph_id` | `error` |
+|---|---|---|---|
+| Member has not returned yet | `IN_PROGRESS` | `null` | `null` |
+| Sign-in worked | `SUCCESS` | The policy holder id | `null` |
+| Sign-in failed | `FAILURE` | `null` | The carrier's reason, if it is safe to show the member; otherwise `null` |
+| Nothing found (never started, or expired) | `null` | `null` | `null` |
+
+For example, after a successful sign-in:
+
+```json
+{
+  "data": {
+    "redis_key": "...",
+    "status": "SUCCESS",
+    "ph_id": "12345",
+    "error": null
+  }
+}
+```
+
+Call it after the member comes back to your return page, not before.
+The result is kept for ten minutes after the member returns, so read it
+then. Without an `X-Connect-State-Id` header it returns `400`.
 
 ### The return page {#interop-return-page}
 
@@ -328,9 +363,17 @@ that shows the outcome instead of to your page.
 
 ### Getting the policy holder id {#interop-policy-holder}
 
-The connection is a policy holder like any other. Its id reaches you
-the same way as for a credential connection, once its first crawl
-completes:
+The connection is a policy holder like any other. There are two ways
+to get its id.
+
+**Right after the member returns.** Call
+[`GET /interop`](#get-interop) with the same `X-Connect-State-Id`.
+`status` is `SUCCESS` and `ph_id` is the policy holder id. The browser
+never carries the id, so this call is the way to match the connection to
+your member.
+
+**When the first crawl completes.** The id reaches you the same way as
+for a credential connection:
 
 - The [First Crawl Completion Webhook](/connect/webhooks-crawl) carries
   `policy_holder.id`, `success` and `members[].id`. See the

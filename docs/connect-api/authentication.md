@@ -43,7 +43,7 @@ these pages — that is the contract covered by the
 | `Content-Type` | On writes | `application/json`. |
 | `X-Connect-Access-Token` | Conditional | A short-lived JWT minted from your secret key. Required for [`GET /fix-credentials`](/connect-api/reference#get-fix-credentials); optional but recommended elsewhere. |
 | `X-Tenant-Label` / `X-Tenant-Key` | Conditional | Your vendor label and tenant system key. Required if your token spans multiple tenants. |
-| `X-Connect-State-Id` | Conditional | An opaque string you generate per member session. Required only on the [Patient Access API](/connect-api/reference#patient-access-api) endpoints. |
+| `X-Connect-State-Id` | Conditional | An opaque string you generate per member session. Required only in the [Patient Access API](/connect-api/reference#patient-access-api) flow: on `/interop`, and on `GET /payer/{employer_id}/{payer_id}` for those carriers. |
 | `X-Is-Demo` | No | `1` to run against sandbox data. Omit or send `0` in production. |
 
 A minimal authenticated request:
@@ -120,7 +120,10 @@ A key can optionally carry an
 that rejects browser requests from other websites with
 `403` and `"error_code": "origin_not_allowed"`. Server-side callers are
 unaffected: the check uses the browser's `Origin` header, which your
-backend does not send, so you do not need to change anything.
+backend does not send, so you do not need to change anything. The one
+exception is the `referer` return page in the
+[Patient Access API](/connect-api/reference#interop-return-page) flow,
+whose origin an `enforce` allowlist must include.
 
 ## Do not share an HTTP client cookie jar
 

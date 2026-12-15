@@ -31,7 +31,7 @@ All successful responses are wrapped in a `data` envelope:
 | `GET` | `/validate-credentials/{ph_id}/{task_id}` | Validation state |
 | `PUT` | `/validate-credentials/{ph_id}/{task_id}` | Supply an MFA method or code |
 | `GET` | `/fix-credentials` | All of the member's connections |
-| `GET` `POST` | `/interop` | Patient Access API (OAuth carriers) |
+| `POST` | `/interop` | Start a Patient Access API (OAuth carrier) connection |
 
 ---
 
@@ -63,12 +63,18 @@ duplicating.
 
 ---
 
-## GET /payer/\{employer_id\}/\{payer_id\}
+## GET /payer/\{employer_id\}/\{payer_id\} {#get-payer}
 
 Carrier detail, including the schema for its credential form.
 
-**Query** — `email` (required), `referer` (optional, free-form
-attribution string).
+**Query** — `email` (required), `referer` (optional). `referer` is
+used only by [Patient Access API](#patient-access-api) carriers: it is
+the absolute URL of the page the member's browser returns to after they
+sign in at the carrier. See [The return page](#interop-return-page).
+
+**Headers** — for a Patient Access API carrier, send the
+`X-Connect-State-Id` you also send to [`/interop`](#patient-access-api).
+The sign-in URL in the response is tied to that state id.
 
 **Response**
 
@@ -79,6 +85,7 @@ attribution string).
 | `onboard_ui_schema` | Presentation hints for those fields. |
 | `has_security_questions` | Whether the carrier may ask security questions. |
 | `supports_interoperability_apis` | `true` means OAuth redirect, not credentials. See [Patient Access API](#patient-access-api). |
+| `interoperability_authorization_url` | Present only when `supports_interoperability_apis` is `true`. The carrier sign-in page to send the member's browser to. |
 | `register_url` | Where a member with no carrier account should sign up. |
 | `website_home_url_netloc` | The carrier's portal host, for display. |
 | `redirect_vendor_name` | Set when the carrier authenticates through a third party. |
@@ -251,37 +258,88 @@ status fields.
 
 Carriers with `supports_interoperability_apis: true` authenticate through
 their own OAuth flow instead of accepting credentials. The member signs
-in on the carrier's website and is redirected back to your application.
+in on the carrier's website, and the carrier hands the result to
+TPA Stream. The member's browser then returns to a page you choose.
 
 **This step requires a browser.** There is no server-to-server
 equivalent, because the member authenticates directly with the carrier.
 
-Both endpoints require the `X-Connect-State-Id` header — an opaque string you
-generate per member session and reuse across the flow.
+Every call in this flow sends the same `X-Connect-State-Id` header: an
+opaque string you generate per member session and reuse across the
+flow. `/interop` returns `400` without it.
 
-### POST /interop
+### The flow {#interop-flow}
+
+1. **Start the flow.** Call [`POST /interop`](#post-interop).
+2. **Get the sign-in URL.** Call
+   [`GET /payer/{employer_id}/{payer_id}`](#get-payer) with the same
+   `X-Connect-State-Id`, and with `referer` set to your own return page.
+   Read `interoperability_authorization_url` from the response.
+3. **Send the member's browser to that URL.** The member signs in at
+   the carrier and approves access.
+4. **The member returns to your `referer` page.** See
+   [The return page](#interop-return-page).
+5. **Receive the connection.** The new connection's policy holder id
+   reaches you from TPA Stream, not from the browser. See
+   [Getting the policy holder id](#interop-policy-holder).
+
+Fetch a fresh `interoperability_authorization_url` for each attempt
+rather than storing one. If a carrier reports
+`supports_interoperability_apis: true` but the URL is missing, its setup
+is incomplete on our side; contact support rather than retrying.
+
+### POST /interop {#post-interop}
 
 **Body** — `user_email` (required).
 
-Begins the flow and returns the carrier authorization URL to send the
-member to.
+Marks the flow as started for this state id. It does not return a
+sign-in URL; that comes from
+[`GET /payer/{employer_id}/{payer_id}`](#get-payer).
 
-### GET /interop
+**Response** — `status` (`IN_PROGRESS`) and `redis_key` (internal;
+ignore it).
 
-**Query** — `email` (required).
+`GET /interop` also exists. It reports the status that the JavaScript
+SDK's sign-in window reads, and server-side clients should not call it.
 
-Reports where the flow stands. Returns `status`, plus `ph_id` once a
-connection exists, or `error` if it failed.
+### The return page {#interop-return-page}
 
-### The redirect back
+After the member signs in, the browser goes to your `referer` with
+parameters added to it:
 
-The carrier returns the member to your application with query
-parameters, notably `accessToken`. Strip these from the URL once read —
-leaving them in browser history is unnecessary exposure.
+- A successful sign-in adds `interop_connected=true` and
+  `interop_payer_name` (the carrier's name).
+- A failed sign-in adds `interop_error=true`, plus
+  `interop_error_message` when the carrier gave a reason that is safe
+  to show the member.
 
-Poll `GET /interop` after the redirect until `status` reports the
-connection is established, then treat `ph_id` like any other
-`policy_holder_id`.
+The rest of your `referer` is kept as you sent it. To know which member
+has just returned, put your own session id in it, for example in the
+path: `https://app.example.com/carrier-return/8f2c41`. Do not put it
+after a `#`, because the parameters are added to the end of the URL.
+
+The return URL never carries a token or credential.
+
+`referer` must be an absolute URL. If your key's
+[embed origin allowlist](/connect/origin-policy#per-key-allowlist-optional)
+is in `enforce` mode, its origin must be on that list. A `referer` that
+is missing, or not on the list, sends the member to a TPA Stream page
+that shows the outcome instead of to your page.
+
+### Getting the policy holder id {#interop-policy-holder}
+
+The connection is a policy holder like any other. Its id reaches you
+the same way as for a credential connection, once its first crawl
+completes:
+
+- The [First Crawl Completion Webhook](/connect/webhooks-crawl) carries
+  `policy_holder.id`, `success` and `members[].id`. See the
+  [payload example](/connect/webhook-examples#crawl-webhook).
+- The [Events Feed](/connect/events-feed) carries the same moment as a
+  `crawl_completion` event with `policy_holder_id`.
+
+Both depend on a first crawl completion webhook URL being configured
+for your account.
 
 ---
 

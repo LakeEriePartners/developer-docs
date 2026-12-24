@@ -63,10 +63,16 @@ After you submit credentials you have a `task_id`. Watch its `state`
 | `TRIGGERING_TWO_FACTOR_AUTH` | No | We asked the carrier to send the code. |
 | `WAITING_FOR_TWO_FACTOR_CODE` | No | The code is on its way to the member. |
 | `ENTERING_CODE` | No | We are submitting the code you supplied. |
-| `TWO_FACTOR_AUTH_COMPLETE` | No | The code was accepted. `SUCCESS` follows shortly. |
+| `TWO_FACTOR_AUTH_COMPLETE` | No | The code was accepted. `SUCCESS` follows shortly. Not every carrier reports this state (see below). |
 | `SUCCESS` | Yes | Finished. Read `credentials_are_valid`. |
 | `FAILURE` | Yes | Could not complete. Read `message`. |
 | `REVOKED` | Yes | Replaced or cancelled. Read the connection for a newer `task_id`. (Widgets before 0.8 get `FAILURE`.) |
+
+Some carriers can still refuse a login after they accept the code. For
+those, `TWO_FACTOR_AUTH_COMPLETE` is never sent. The state stays at
+`ENTERING_CODE` until the carrier accepts or refuses the login, which can
+take up to about a minute. Keep waiting for `SUCCESS` or `FAILURE`, and do
+not require `TWO_FACTOR_AUTH_COMPLETE` first.
 
 ## Choosing a delivery method
 
@@ -156,11 +162,12 @@ credential submit — a short-lived JWT bound to that one task. From curl:
 curl -N "https://app.tpastream.com/v3/connect/progress/$TASK_ID/stream?token=$TASK_TOKEN"
 ```
 
-Three event types arrive:
+Four event types arrive:
 
 | Event | Payload | Meaning |
 |---|---|---|
 | `state` | The task's current status and result data | Drive your state machine off this. |
+| `taken_over` | `{}` | Someone else now follows this validation. The stream ends after this event. |
 | `ping` | `{}` | Heartbeat every ~15s. Ignore. |
 | `timeout` | `{}` | This *connection* hit its ~10-minute cap. Resubscribe (below). The validation is unaffected. |
 
@@ -187,7 +194,8 @@ validation has reached a terminal state — read the outcome with
 (or the policy-holder GET) rather than retrying the stream.
 
 One practical shortcut: for connection UX you can stop streaming at
-`TWO_FACTOR_AUTH_COMPLETE`. The task keeps running well past it —
+`TWO_FACTOR_AUTH_COMPLETE` or `SUCCESS`, whichever arrives first. The task
+can keep running well past that point —
 retrieving the member's claims can take a long while — but the answer
 your member is waiting for (did the connection work?) is already known,
 and claims reach you via the
@@ -198,7 +206,7 @@ and claims reach you via the
 If you'd rather not hold streams open,
 [`GET /validate-credentials/{policy_holder_id}/{task_id}`](/connect-api/reference#get-validate-credentials)
 returns the same states. Poll it every few seconds while a validation
-is in flight and stop on `SUCCESS` / `FAILURE`. It is authenticated
+is in flight and stop on `SUCCESS`, `FAILURE` or `REVOKED`. It is authenticated
 like every other Connect API call and needs no `task_token`. Both
 transports are supported; pick whichever fits your architecture.
 

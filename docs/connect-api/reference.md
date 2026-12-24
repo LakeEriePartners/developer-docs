@@ -254,16 +254,17 @@ input rather than reporting the outcome.
 | `404` | "This sign-in is no longer waiting for an answer. Please connect to your insurance carrier again." You get the same answer when the validation belongs to someone else or does not exist. |
 | `503` | "We could not reach this sign-in right now. Please try again in a moment." No code was used up. Send the same answer again. |
 
-If the validation you answered was replaced, and your own new validation
-waits at the same step, the answer goes to the new one. The response then
-has another `id`. Follow that one from now on.
+If the validation you answered has ended or was replaced, the answer goes
+to your own new validation when that one waits at the same step. The
+response then has another `id`. Follow that one from now on. Otherwise you
+get the `404`.
 
 A member who answers a validation that staff started takes it over.
 
-Widgets before 0.8 do not know these answers. For a validation that was
-replaced, `PUT` always returns `200` and the answer is not used. `GET`
-then reports `FAILURE` with a message, not `REVOKED`, and the widget
-offers to try again.
+Widgets before 0.8 do not know these answers. For a validation that has
+ended or was replaced, `PUT` returns `200` with that validation's state and
+the answer is not used. For a replaced one, `GET` then reports `FAILURE`
+with a message, not `REVOKED`, and the widget offers to try again.
 
 ---
 

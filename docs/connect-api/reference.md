@@ -66,7 +66,8 @@ duplicating.
 
 ## GET /payer/\{employer_id\}/\{payer_id\} {#get-payer}
 
-Carrier detail, including the schema for its credential form.
+Carrier detail, including the schema for its credential form. An
+`employer_id` or `payer_id` of `0` returns `404`.
 
 **Query** — `email` (required), `referer` (optional). `referer` is
 used only by [Patient Access API](#patient-access-api) carriers: it is
@@ -82,7 +83,7 @@ The sign-in URL in the response is tied to that state id.
 | Field | Notes |
 |---|---|
 | `id`, `name`, `logo_url` | Display basics. |
-| `onboard_form` | JSON Schema for the carrier's credential fields. |
+| `onboard_form` | JSON Schema for the carrier's credential fields. `null` when there is no form to fill in, for example when the carrier cannot be connected. |
 | `onboard_ui_schema` | Presentation hints for those fields. |
 | `has_security_questions` | Whether the carrier may ask security questions. |
 | `supports_interoperability_apis` | `true` means OAuth redirect, not credentials. See [Patient Access API](#patient-access-api). |
@@ -140,13 +141,33 @@ failures return `422` with per-field detail.
 | `task_id` | The running validation. Poll it. |
 | `task_token` | Only needed for the [event stream](/connect-api/two-factor#watching-progress-server-sent-events). |
 
+**Errors**
+
+| Status | Meaning |
+|---|---|
+| `409` (`sign_in_in_progress`) | Someone else is signing in to this connection. `message` says whether your change was saved. |
+| `503` | Two cases, listed below. `message` tells them apart, so show it. |
+
+The two `503` cases:
+
+- Nothing was saved. `message`: "We could not save your change right
+  now, and nothing was changed. Please try again in a few minutes."
+- The login is saved but not checked. `message` says whether we check it
+  ourselves later or the member has to submit it again.
+
 ---
 
 ## PUT /policy_holder/\{policy_holder_id\}
 
-Identical body and response to the `POST`. Use when the member is fixing
-credentials on a connection that already exists rather than making a new
-one.
+Identical body, response and errors to the `POST`. Use when the member
+is fixing credentials on a connection that already exists rather than
+making a new one.
+
+If the login details changed while a validation was running, that
+validation ends as `REVOKED` and the response has a new `task_id` and
+`task_token`. Stop using the old ones. Unchanged details return the
+running `task_id`. An empty text counts as no value, so changing one into
+the other is no change.
 
 Changing `username` to one already used by another connection at the same
 carrier returns `403`.
@@ -200,6 +221,10 @@ machine.
 `message` is always safe to show a member. Internal error detail is never
 returned here.
 
+Only the person who follows a validation sees its steps. Anyone else gets
+`PENDING` with `info: null`, until the validation ends. The member whose
+login it is also sees the steps of a validation that staff started.
+
 ---
 
 ## PUT /validate-credentials/\{policy_holder_id\}/\{task_id\}
@@ -217,6 +242,24 @@ per call.
 
 Keep watching the state after each call; this endpoint acknowledges the
 input rather than reporting the outcome.
+
+**Status codes**
+
+| Status | Meaning |
+|---|---|
+| `200` | The answer was accepted. |
+| `404` | "This sign-in is no longer waiting for an answer. Please connect to your insurance carrier again." You get the same answer when the validation belongs to someone else or does not exist. |
+
+If the validation you answered was replaced, and your own new validation
+waits at the same step, the answer goes to the new one. The response then
+has another `id`. Follow that one from now on.
+
+A member who answers a validation that staff started takes it over.
+
+Widgets before 0.8 do not know these answers. For a validation that was
+replaced, `PUT` always returns `200` and the answer is not used. `GET`
+then reports `FAILURE` with a message, not `REVOKED`, and the widget
+offers to try again.
 
 ---
 
@@ -237,6 +280,9 @@ policy holder for a fresh `task_token` and resubscribe). The stream
 closes itself after a terminal state. A subscribe attempt that returns
 `401` `Task not available` means the validation already finished; read
 the result via the GET above.
+
+A `taken_over` event means that someone else now follows this validation.
+The stream ends after this event.
 
 Full usage, including the reattach loop:
 [Multi-factor authentication](/connect-api/two-factor#watching-progress-server-sent-events).

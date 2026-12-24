@@ -66,6 +66,7 @@ After you submit credentials you have a `task_id`. Watch its `state`
 | `TWO_FACTOR_AUTH_COMPLETE` | No | The code was accepted. `SUCCESS` follows shortly. |
 | `SUCCESS` | Yes | Finished. Read `credentials_are_valid`. |
 | `FAILURE` | Yes | Could not complete. Read `message`. |
+| `REVOKED` | Yes | Replaced or cancelled. Read the connection for a newer `task_id`. (Widgets before 0.8 get `FAILURE`.) |
 
 ## Choosing a delivery method
 

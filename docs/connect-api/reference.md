@@ -225,6 +225,9 @@ Only the person who follows a validation sees its steps. Anyone else gets
 `PENDING` with `info: null`, until the validation ends. The member whose
 login it is also sees the steps of a validation that staff started.
 
+You can also get this plain `PENDING` for a moment when we cannot tell
+who follows the validation. Keep polling.
+
 ---
 
 ## PUT /validate-credentials/\{policy_holder_id\}/\{task_id\}
@@ -249,6 +252,7 @@ input rather than reporting the outcome.
 |---|---|
 | `200` | The answer was accepted. |
 | `404` | "This sign-in is no longer waiting for an answer. Please connect to your insurance carrier again." You get the same answer when the validation belongs to someone else or does not exist. |
+| `503` | "We could not reach this sign-in right now. Please try again in a moment." No code was used up. Send the same answer again. |
 
 If the validation you answered was replaced, and your own new validation
 waits at the same step, the answer goes to the new one. The response then

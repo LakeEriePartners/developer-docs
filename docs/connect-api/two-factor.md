@@ -121,6 +121,10 @@ Same endpoint, different key. Keep watching afterward. The five-minute
 clock applies here too: once the carrier sends the code, the member has
 about five minutes to supply it.
 
+A `503` from this call means your answer was not delivered and no code was
+used up. Send the same answer again. This applies to the delivery method
+too.
+
 If the carrier rejects the code — wrong digits, expired, mistyped — the
 state returns to `WAITING_FOR_TWO_FACTOR_CODE` with a `message`
 explaining why. Surface that message and let the member try again. Do

@@ -12,9 +12,14 @@ sidebar_label: Security
 For additional security, every user must have at least one allowed
 IP address or CIDR range. A request from any other address is refused
 with a `401`, and with an empty list **every request is refused**.
-The range may be `0.0.0.0/0` (meaning no restriction), but we
-**highly recommend** a more restrictive range to provide an extra
-layer of protection.
+Enter the address or range your server connects from, for example
+`203.0.113.7` or `203.0.113.0/24`. If the address changes, enter the
+full range it can come from, or use a fixed address. If neither is
+possible, contact TPA Stream support at support@tpastream.com.
+
+You cannot add an entry that allows every address, such as
+`0.0.0.0/0`, or a very large range. If your list already has one, it
+keeps working. If you remove it, only TPA Stream can add it back.
 
 Edit your own list in the **Allowed IP addresses** section of the
 [API access](https://app.tpastream.com/d/account/access) page (avatar
